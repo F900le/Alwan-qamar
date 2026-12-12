@@ -1,0 +1,33 @@
+const { chromium } = require('playwright-core');
+(async () => {
+  const b = await chromium.launch({ executablePath: (process.env.CHROME || '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'), args: ['--no-sandbox'] });
+  const p = await b.newPage({ viewport: { width: 1180, height: 820 } }); const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + require('path').resolve(__dirname, '../dist/index.html')); await p.waitForFunction(() => window.__ready);
+  const fs = require('fs'); const shots = [];
+  const face = async (name, room, setup, wait, clipFn) => {
+    await p.evaluate(([room, setup]) => { if (room === 'home') goHome(true); else if (screenNow() !== room) openRoom(room); LIFE.cool = {}; LIFE.eyes = null; LIFE.mouth = null; LIFE.fx = null; LIFE.nextBlink = performance.now() + 1e6; LIFE.lookUntil = 0; LIFE.nextWander = performance.now() + 1e6; LIFE.lookT = { x: 0, y: 0 }; LIFE.look = { x: 0, y: 0 }; (new Function(setup))(); }, [room, setup]);
+    await p.waitForTimeout(wait);
+    const clip = await p.evaluate(fn => (new Function(fn))(), clipFn);
+    await p.screenshot({ path: `shots/L_${name}.png`, clip }); shots.push(name);
+  };
+  const salonClip = (x, y, w, h) => `const r = sCanvas.getBoundingClientRect(); return { x: r.left + ${x} / 1200 * r.width, y: r.top + ${y} / 800 * r.height, width: ${w} / 1200 * r.width, height: ${h} / 800 * r.height };`;
+  const hairFace = salonClip(380, 250, 440, 400), mkFace = salonClip(260, 180, 680, 560), figure = salonClip(380, 0, 440, 800);
+  await face('look', 'hair', 'lifeLookPage(1100, 650)', 500, hairFace);
+  await face('blink', 'hair', 'LIFE.blinkAt = performance.now(); lifeKick();', 60, hairFace);
+  await face('giggle', 'hair', "lifeReact('giggle')", 200, hairFace);
+  await face('shiver', 'hair', "lifeReact('shiver')", 300, hairFace);
+  await face('wow', 'hair', "lifeReact('wow')", 250, hairFace);
+  await face('shadow', 'makeup', "G.face.shadow = { l: '#CE93D8', r: '#CE93D8' }; lifeEyes('closed', 900); lifeKick();", 200, mkFace);
+  await face('pout', 'makeup', "G.face.lips = '#E91E63'; lifeReact('pout')", 200, mkFace);
+  await face('sneeze1', 'makeup', "lifeReact('sneeze')", 350, mkFace);
+  await face('sneeze2', 'makeup', "lifeReact('sneeze')", 720, mkFace);
+  await face('laugh', 'makeup', "lifeReact('happy')", 250, mkFace);
+  await face('twirl', 'clothes', "lifeReact('twirl')", 200, figure);
+  await face('hop', 'clothes', "lifeReact('hop')", 280, figure);
+  await face('wave', 'clothes', "lifeReact('wave')", 300, figure);
+  await face('wiggle', 'nails', "lifeReact('wiggle')", 260, salonClip(0, 0, 1200, 800));
+  await face('homelook', 'home', "const r = document.querySelector('.room[data-room=\"makeup\"]').getBoundingClientRect(); homeLookAt(r.left + 20, r.top + 20);", 600, "const r = homeGirlCv.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height * .5 };");
+  console.log(shots.join(','), errs);
+  await b.close();
+})();

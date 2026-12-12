@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+# voice pipeline working files (signed links, raw takes, intermediate cuts)
+el/raw/
+el/clips/
+el/status*.json
+el/cuts.json
+el/clipmap.json
+# test output
+shots/
+dist/wrapped.html

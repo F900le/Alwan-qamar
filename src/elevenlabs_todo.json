@@ -1,0 +1,21 @@
+{
+ "note": "Sounds to make in ElevenLabs at the last stage (voice lines are in lines.json/voices.json). Names are the keys the game looks for in the sound bank.",
+ "sfx": {
+  "whooshIn": "soft magical whoosh, camera flying into a room of a dollhouse, 0.5 s",
+  "whooshOut": "soft whoosh flying back out, 0.5 s",
+  "brr": "little girl shivering from cold water, 'brrr' with chattering teeth, 0.6 s",
+  "sneeze": "cute little girl sneeze 'ha... ha... choo!', 1 s",
+  "boing": "cartoon hop, springy boing, 0.3 s",
+  "giggle": "little girl giggle (already a recording; can be remade)",
+  "chirp": "a little bird chirping, 0.4 s",
+  "tick": "a clock ticking fast then a soft ding, 1.2 s",
+  "spray": "a perfume spray pssst, 0.3 s",
+  "puff": "a soft puff of smoke, 0.3 s",
+  "clink": "tiny glass bottle clink, 0.3 s",
+  "switch": "a light switch click, 0.2 s",
+  "squeak": "a cute bunny squeak, 0.3 s",
+  "roar": "a tiny friendly baby-lion roar, 0.8 s",
+  "lullaby": "(music) a gentle music-box lullaby, about 25 s",
+  "danceTune": "(music) a happy bouncy children's dance loop, 8-10 s, seamless loop"
+ }
+}
