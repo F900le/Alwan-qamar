@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- the game is drawn in light colours only: stops phone browsers in dark mode from auto-darkening it -->
-<meta name="color-scheme" content="only light">
+<!-- dark mode: the page says it handles dark itself (and keeps its own light colours), so phone browsers
+     (Chrome's auto dark theme, Samsung Internet's dark mode) leave its colours alone -->
+<meta name="color-scheme" content="light dark">
 <title>ألوان قمر</title>
 <meta name="claude:search" content="A colouring and beauty-salon play app for a three-year-old, with Arabic voice. The home screen is a dollhouse on a lawn; tapping a room zooms into it: an art desk, a manicure table, a salon chair, a vanity mirror, a wardrobe and a photo studio with a dance stage. The cartoon girl blinks, giggles and twirls; a cat, a bunny, a lion or a parent's photo can take her place in the salon chair. Stickers fill an album, and a bedtime screen ends play.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ألوان قمر">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-  html { font-size: 10px; color-scheme: only light; }
+  html { font-size: 10px; color-scheme: light dark; }
   :root { --bar: 11.2rem; --side: 12.4rem; --tools: 11.6rem; --bg: #FFF6E5; --panel: #FFE7BF; --edge: #E2B970; }
   * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); touch-action: none; overscroll-behavior: none; font-family: "Segoe UI", system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { html, body { background: var(--bg); } }   /* same colours in dark mode, on purpose */
   .pop { animation: popIn .28s cubic-bezier(.2,1.4,.4,1); }
   @keyframes popIn { from { opacity: 0; transform: scale(.94); } }
   #app { position: fixed; top: env(safe-area-inset-top, 0rem); right: env(safe-area-inset-right, 0rem); bottom: env(safe-area-inset-bottom, 0rem); left: env(safe-area-inset-left, 0rem); display: grid; grid-template-columns: var(--tools) minmax(0, 1fr) var(--side); grid-template-rows: 1fr var(--bar); }
