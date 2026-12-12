@@ -13,7 +13,7 @@ It runs in any modern browser, including Safari on iPadOS 15.5, and needs no ser
 
 | What | How |
 | --- | --- |
-| Play | Open `dist/index.html` in a browser. |
+| Play | Online at https://f900le.github.io/Alwan-qamar/ , or open `dist/index.html` in a browser. |
 | Build | Run `python3 build.py`, which writes `dist/index.html`. |
 | Test | Run `npm install`, then `node tests/t_regress.js`. Tests need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path. |
 
@@ -53,6 +53,7 @@ tools/make_sfx.py      builds sfx.json (Tux Paint + freedesktop recordings + syn
 tools/record.py        legacy: the old edge-tts voice recorder (Noura), kept for reference
 tests/                 Playwright scripts (t_*.js), one per feature area
 dist/index.html        the built game
+index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
 ```
 
 ## How the pieces fit
