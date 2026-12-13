@@ -14,6 +14,7 @@ const { chromium } = require('playwright-core');
   await p.mouse.click(10, 10); await p.waitForTimeout(300);
   // parents corner with the new rows
   await p.evaluate(() => document.getElementById('parentsBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await p.waitForTimeout(300);
+  await p.evaluate(() => { for (const d of gateCode) gateKey(d); }); await p.waitForTimeout(300);
   await p.click('#bedSeg button[data-v="10"]'); await p.screenshot({ path: 'shots/A_parents.png' }); r.bed = await p.evaluate(() => BED.min);
   await p.click('#parentsOk');
   // bedtime: jump the clock

@@ -532,6 +532,7 @@ defineRoom('photo', {
     const small = document.createElement('canvas'); small.width = 900; small.height = 600; small.getContext('2d').drawImage(cv, 0, 0, 900, 600);
     const entry = { url: small.toDataURL('image/jpeg', .82), t: Date.now() };
     P.album.unshift(entry); while (P.album.length > 8) P.album.pop(); savePhotoState();
+    if (typeof worksAddPhoto === 'function') worksAddPhoto(entry.url, entry.t);
     this.shot = entry; this.view = 'shot'; this.shotAt = performance.now(); this.file = null;
     try { cv.toBlob(b => { if (b) this.file = new File([b], 'qamar-' + new Date().toISOString().slice(0, 10) + '.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', .9); } catch {}
     albumImg(entry.url);

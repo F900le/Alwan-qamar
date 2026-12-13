@@ -8,6 +8,7 @@ const { chromium } = require('playwright-core');
     await p.evaluate(() => { STK.have = ['🦄', '🌈', '⭐']; STK.seen = 1; updateAlbumBadge(); });
     await p.screenshot({ path: `shots/Q_${k}_home.png` });
     await p.evaluate(() => document.getElementById('parentsBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await p.waitForTimeout(300);
+    await p.evaluate(() => { for (const d of gateCode) gateKey(d); }); await p.waitForTimeout(300);
     await p.screenshot({ path: `shots/Q_${k}_parents.png` }); await p.click('#parentsOk');
     await p.evaluate(() => { GUIDE.seen = { color: 9, nails: 9, hair: 9, makeup: 9, clothes: 9, photo: 9 }; openRoom('hair'); openCust(); }); await p.waitForTimeout(500);
     await p.screenshot({ path: `shots/Q_${k}_cust.png` });

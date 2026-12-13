@@ -13,7 +13,8 @@ def quiet(g,a,z):
         if best is None or e<best[0]-1e-9: best=(e,t+0.01)
     return best[1]
 
-B=json.load(open('batches.json'))
+BATCHES = sys.argv[1] if len(sys.argv) > 1 else 'batches.json'; CLIPMAP = sys.argv[2] if len(sys.argv) > 2 else 'clipmap.json'; TAG = sys.argv[3] if len(sys.argv) > 3 else 'b'
+B=json.load(open(BATCHES))
 media={}
 for f in sorted(glob.glob('status*.json')):
     for m in json.load(open(f)).get('media',[]):
@@ -51,10 +52,10 @@ for bi,takes in res.items():
         j=0
         if len(takes)>1 and durs[0]>1.7*durs[1]: j=1
         gid,c=takes[j]; s,e=c[i]
-        fn='clips/b%d_%02d.mp3'%(int(bi),i)
+        fn='clips/%s%d_%02d.mp3'%(TAG,int(bi),i)
         subprocess.run(['ffmpeg','-v','error','-y','-ss','%.3f'%s,'-to','%.3f'%e,'-i','raw/%s.mp3'%gid,
           '-af','afade=t=in:d=0.02,areverse,afade=t=in:d=0.06,areverse,loudnorm=I=-16:TP=-1.5:LRA=11',
           '-ar','24000','-ac','1','-b:a','40k',fn],check=True)
         out[it['key']]=fn
-json.dump(out,open('clipmap.json','w'),ensure_ascii=False,indent=0)
+json.dump(out,open(CLIPMAP,'w'),ensure_ascii=False,indent=0)
 print('clips',len(out))

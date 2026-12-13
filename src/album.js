@@ -6,6 +6,15 @@
 const STICKER_SET = ['🦄', '🌈', '⭐', '💖', '🌸', '🦋', '🍭', '👑', '🎀', '🍓', '🐱', '🐰', '🦁', '🐻', '🐼', '🐥', '🌙', '☀️', '🎈', '🧁', '🍦', '🐠', '🌺', '💎'];
 const STK = loadJSON('qamar-stickers', null) || { have: [], seen: 0, extra: 0 };
 function saveStk() { saveSoon('qamar-stickers', () => STK, 200); }
+// stickers for discovering things (the first visit to each room, the first colour game),
+// handed out once the room has finished talking
+if (!STK.found) STK.found = {};
+function discover(key) {
+  if (STK.found[key]) return; STK.found[key] = 1; saveStk();
+  let tries = 0;
+  const go = () => { if ((clipBusy() || cheerShowing() || dialogOpen() || !document.getElementById('bed').hidden) && tries++ < 30) { setTimeout(go, 800); return; } earnSticker(); };
+  setTimeout(go, 5200);
+}
 const albumBtn = document.getElementById('albumBtn'), albumEl = document.getElementById('album');
 function updateAlbumBadge() {
   const n = Math.max(0, STK.have.length - STK.seen), b = albumBtn.querySelector('.badge');

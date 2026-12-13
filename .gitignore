@@ -7,7 +7,7 @@ el/raw/
 el/clips/
 el/status*.json
 el/cuts.json
-el/clipmap.json
+el/clipmap*.json
 # test output
 shots/
 dist/wrapped.html

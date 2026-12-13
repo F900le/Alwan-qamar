@@ -11,6 +11,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ألوان قمر">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF6E5">
+<!-- added to the iPad home screen: open as its own full-screen app, named «ألوان قمر» (ignored everywhere else) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ألوان قمر">
 <style>
   html { font-size: 10px; color-scheme: light dark; }
   :root { --bar: 11.2rem; --side: 12.4rem; --tools: 11.6rem; --bg: #FFF6E5; --panel: #FFE7BF; --edge: #E2B970; }
@@ -134,6 +140,52 @@
   #albumBtn .badge[hidden] { display: none; }
   #albumBtn.new { animation: hint 1.3s ease-in-out infinite; }
   #albumBtn.bump { animation: bounce .4s; }
+  /* more toys on the lawn: «ذكرياتي» (drawings + photos) and the colour game */
+  .lawnbtn { position: absolute; z-index: 3; bottom: 1.2rem; width: 8.6rem; height: 8.6rem; border: none; background: none; padding: 0; filter: drop-shadow(0 .4rem .3rem rgba(40,80,30,.3)); }
+  .lawnbtn svg { width: 100%; height: 100%; display: block; }
+  .lawnbtn.bump { animation: bounce .4s; }
+  .lawnbtn.new { animation: hint 1.3s ease-in-out infinite; }
+  #worksBtn { right: 18.4rem; }
+  #gameBtn { right: 27.6rem; }
+  /* «لعبة الألوان»: balloons over the lawn */
+  #cgame { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(#C6E6FF, #E2F2FF 55%, #DFF5D8 55.2%, #9CCC65); touch-action: none; }
+  #cgame[hidden] { display: none; }
+  #cgame .cg-sky i { position: absolute; width: 16rem; height: 6rem; border-radius: 3rem; background: #fff; opacity: .9; }
+  #cgame .cg-sky .c1 { left: 8%; top: 8%; } #cgame .cg-sky .c2 { right: 12%; top: 16%; width: 12rem; height: 4.6rem; }
+  #cgHome { position: absolute; z-index: 3; top: max(1.4rem, env(safe-area-inset-top)); right: max(1.4rem, env(safe-area-inset-right)); width: 9rem; height: 9rem; }
+  #cgame .cg-row { position: absolute; left: 0; right: 0; top: 10%; bottom: 14%; display: flex; align-items: center; justify-content: center; gap: 3vw; padding: 0 16%; }
+  #cgame .cg-b { flex: 0 0 auto; height: 80%; aspect-ratio: 120 / 210; max-width: 21vw; border: none; background: none; padding: 0; animation: cgBob 2.4s ease-in-out infinite alternate; touch-action: none; }
+  #cgame .cg-b svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 .6rem .6rem rgba(40,60,90,.25)); }
+  #cgame .cg-b.wiggle { animation: cgWiggle .5s ease-in-out; }
+  #cgame .cg-b.glow svg { filter: drop-shadow(0 0 1.4rem #fff) drop-shadow(0 0 2.4rem #FFF59D); }
+  #cgame .cg-b.popped { animation: cgPop .32s ease-out forwards; pointer-events: none; }
+  #cgAgain { position: absolute; z-index: 3; left: 50%; top: 50%; width: 22rem; height: 22rem; margin: -11rem 0 0 -11rem; border: none; border-radius: 50%; background: #fff; box-shadow: 0 1rem 0 #F48FB1, 0 1.6rem 3rem rgba(0,0,0,.2); padding: 3rem; }
+  #cgAgain[hidden] { display: none; }
+  #cgAgain svg { width: 100%; height: 100%; }
+  #cgame #lulu { left: 2%; bottom: 2%; width: 18%; max-width: 19rem; transform: none; }
+  @keyframes cgBob { from { transform: translateY(-2%); } to { transform: translateY(3%); } }
+  @keyframes cgWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+  @keyframes cgPop { to { transform: scale(1.5); opacity: 0; } }
+  @media (orientation: portrait) { #cgame .cg-row { flex-wrap: wrap; padding: 0 8%; top: 14%; bottom: 18%; align-content: center; } #cgame .cg-b { height: 44%; max-width: 40vw; } }
+  @media (prefers-reduced-motion: reduce) { #cgame .cg-b { animation: none; } }
+  #works, #workView { position: fixed; inset: 0; z-index: 57; background: rgba(60,20,40,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
+  #works[hidden], #workView[hidden] { display: none; }
+  #works .card { background: #FFF8E7; border-radius: 26px; padding: 14px 16px 16px; width: min(980px, 96vw); max-height: 94vh; overflow: auto; direction: rtl; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.3); font-family: "Segoe UI", Tahoma, sans-serif; color: #5D4037; }
+  #works h3 { margin: 0 0 10px; font-size: 28px; }
+  #works .count { font-size: 18px; color: #8D6E63; }
+  #works .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; direction: ltr; }
+  #works .wgrid button { position: relative; padding: 6px; border: none; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #E2B970; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
+  #works .wgrid img { max-width: 100%; max-height: 100%; border-radius: 10px; display: block; }
+  #works .wgrid button.photo { background: #FFF3F8; box-shadow: 0 4px 0 #F48FB1; }
+  #works .wempty { font-size: 64px; padding: 30px 0; }
+  #works .close { margin-top: 14px; width: 120px; height: 64px; border: none; border-radius: 20px; background: #66BB6A; box-shadow: 0 4px 0 #388E3C; padding: 8px; }
+  #works .close svg { width: 100%; height: 100%; }
+  #workView .card { background: #fff; border-radius: 24px; padding: 14px; max-width: 96vw; max-height: 96vh; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  #workView img { max-width: min(92vw, 900px); max-height: calc(96vh - 120px); border-radius: 14px; display: block; }
+  #workView .row { display: flex; gap: 16px; }
+  #workView .row button { width: 110px; height: 64px; border: none; border-radius: 20px; padding: 8px; background: #66BB6A; box-shadow: 0 4px 0 #388E3C; }
+  #workView #workShare { background: #FFE0B2; box-shadow: 0 4px 0 #E2B970; }
+  #workView .row button svg { width: 100%; height: 100%; }
   #album { position: fixed; inset: 0; z-index: 56; background: rgba(60,20,40,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
   #album[hidden] { display: none; }
   #album .card { background: #FFF8E7; border-radius: 26px; padding: 14px 16px 16px; width: min(980px, 96vw); max-height: 94vh; overflow: auto; direction: rtl; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.3); font-family: "Segoe UI", Tahoma, sans-serif; color: #AD1457; }
@@ -149,6 +201,7 @@
   #album .close { margin-top: 14px; width: 120px; height: 64px; border: none; border-radius: 20px; background: #66BB6A; box-shadow: 0 4px 0 #388E3C; padding: 8px; }
   #album .close svg { width: 100%; height: 100%; }
   @media (orientation: portrait) { #album .book { grid-template-columns: minmax(0, 1fr); } #albumBtn { right: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + .8rem); } }
+  @media (orientation: portrait) { #worksBtn { right: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + 10.2rem); } #gameBtn { right: auto; left: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + .8rem); } }
   .stk-fly { position: fixed; z-index: 75; pointer-events: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 52%, rgba(255,255,255,.6) 60%, rgba(255,255,255,0) 72%); font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
   #bed { position: fixed; inset: 0; z-index: 58; background: #141B45; touch-action: none; }
   #bed[hidden] { display: none; }
@@ -247,6 +300,8 @@
   .pbtn#tv.live .live-dot { display: block; }
   .pbtn#tv.busy i { animation: wob .6s infinite; }
   #parents .note { font-size: 15px; color: #8D6E63; margin: 14px 0 0; }
+  #parents .bkmsg { min-height: 22px; margin-top: 8px; font-size: 15px; font-weight: 700; color: #2E7D32; }
+  #parents .bkmsg.err { color: #C62828; }
   #parentsOk { margin-top: 16px; width: 100%; height: 56px; border: none; border-radius: 16px; background: #FF9800; color: #fff; font-size: 22px; font-weight: 700; box-shadow: 0 4px 0 #C66900; }
   #ask .card { background: #fff; border-radius: 3.4rem; padding: 2.4rem 3rem 2.8rem; text-align: center; box-shadow: 0 2rem 6rem rgba(0,0,0,.3); }
   #ask .q { font-family: "Segoe UI", Tahoma, sans-serif; font-weight: 900; font-size: 4rem; color: #5D4037; direction: rtl; margin-bottom: 2rem; }
@@ -317,8 +372,8 @@
   .lbuild svg { width: 100%; height: 100%; }
   .lbuild.on { background: #FFE08A; box-shadow: 0 0 0 5px #EC407A, 0 4px 0 #EBB4CB; }
   #lookOk, #whoOk { margin-top: 18px; width: 100%; height: 60px; border: none; border-radius: 18px; background: #EC407A; color: #fff; font-size: 24px; font-weight: 700; box-shadow: 0 4px 0 #AD1457; }
-  #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
-  #cheer { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.3); z-index: 41; pointer-events: none; opacity: 0; text-align: center; transition: transform .5s cubic-bezier(.2,1.6,.4,1), opacity .3s; }
+  #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 52; }
+  #cheer { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.3); z-index: 53; pointer-events: none; opacity: 0; text-align: center; transition: transform .5s cubic-bezier(.2,1.6,.4,1), opacity .3s; }
   #cheer.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #cheer { direction: rtl; }
   #cheer .big { font-size: min(9.6rem, 12vw); max-width: 96vw; font-weight: 900; color: #E91E63; background: #fff; padding: 0.6rem 4.4rem 1.8rem; border-radius: 6rem; box-shadow: 0 1rem 0 #F8BBD0, 0 1.8rem 4rem rgba(0,0,0,.25); line-height: 1.2; font-family: "Segoe UI", "Tahoma", sans-serif; }
@@ -402,6 +457,8 @@
   <div class="yard"><div class="house"></div></div>
   <button id="albumBtn" data-ico="stickerbook" title="ألبومي"><b class="badge" hidden></b></button>
   <button id="parentsBtn" data-ico="parents" title="للوالدين"></button>
+  <button id="worksBtn" class="lawnbtn" data-ico="gallery" data-say="ذكرياتي" title="ذكرياتي"></button>
+  <button id="gameBtn" class="lawnbtn" data-ico="balloons" data-say="لعبة الألوان" title="لعبة الألوان"></button>
 </div>
 <div id="parents" hidden><div class="card">
   <h3>👨‍👩‍👧 ركن الوالدين</h3>
@@ -411,7 +468,9 @@
   </div>
   <div class="psec"><div class="plab">🌙 وقت النوم</div><div class="seg" id="bedSeg"><button data-v="0">بدون</button><button data-v="10">١٠ دقائق</button><button data-v="20">٢٠ دقيقة</button><button data-v="30">٣٠ دقيقة</button></div></div>
   <div class="psec"><div class="plab">🏮 زينة المناسبات</div><div class="seg" id="decoSeg"><button data-v="auto">تلقائي</button><button data-v="ramadan">رمضان</button><button data-v="eid">العيد</button><button data-v="off">بدون</button></div></div>
-  <p class="note">هذه الأزرار للكبار: الصوت، وعرض اللعبة على التلفزيون (برقم سري)، ومدة اللعب قبل النوم (توقظ اللعبة برقم سري).</p>
+  <div class="psec"><div class="plab">💡 تلميحات لولو</div><div class="seg" id="hintSeg"><button data-v="1">تشغيل</button><button data-v="0">إيقاف</button></div></div>
+  <div class="psec"><div class="plab">💾 نسخة احتياطية</div><div class="seg"><button id="bkExport">تصدير</button><button id="bkImport">استيراد</button></div><div class="bkmsg" id="bkMsg"></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <p class="note">هذا الركن للكبار ويفتح برقم سري. إيقاف التلميحات يخلي لولو ما تتكلم من نفسها إلا في رحلة «يلا نتجهز»، وتساعد إذا لمستها قمر. النسخة الاحتياطية تحفظ تقدم قمر كله في ملف ترجعه متى ما بغيت.</p>
   <p class="note credits">بعض المؤثرات الصوتية من Tux Paint ومن freedesktop sound theme.</p>
   <button id="parentsOk">تمام</button>
 </div></div>
@@ -420,6 +479,19 @@
   <div class="book"></div>
   <button class="close" data-ico="yes"></button>
 </div></div>
+<div id="cgame" hidden>
+  <div class="cg-sky" aria-hidden="true"><i class="c1"></i><i class="c2"></i></div>
+  <button id="cgHome" class="btn home-btn" data-ico="home" title="البيت"></button>
+  <div class="cg-row"></div>
+  <button id="cgAgain" data-ico="play" data-say="مرة ثانية" title="مرة ثانية" hidden></button>
+</div>
+<div id="works" hidden><div class="card">
+  <h3>🖼️ ذكرياتي <span class="count"></span></h3>
+  <div class="wgrid"></div>
+  <div class="wempty" hidden>🖍️ 📷</div>
+  <button class="close" data-ico="yes"></button>
+</div></div>
+<div id="workView" hidden><div class="card"><img alt=""><div class="row"><button id="workShare" data-ico="save" title="حفظ"></button><button id="workClose" data-ico="yes" title="تمام"></button></div></div></div>
 <div id="bed" hidden><canvas id="bedCv"></canvas><button id="bedLock" data-ico="lock" title="للكبار"></button></div>
 <div id="cust" hidden><div class="card"><div class="row" id="custRow"></div></div></div>
 <div id="crop" hidden><div class="card">
@@ -511,10 +583,11 @@ const thumbs = [];
 
 // ---------- coloring pages from shape data ----------
 function shapeSvg(shapes, colored, sw) {
-  return shapes.map(([t, at, f]) => {
+  return shapes.map(([t, at, f, words]) => {
     const o = { ...at }; const line = o.line; delete o.line;
     const attrs = Object.entries(o).map(([k, v]) => `${k}="${v}"`).join(' ');
     const fill = line ? 'none' : (colored ? f : (f === '#111' ? '#111' : '#fff'));
+    if (t === 'text') return `<text ${attrs} fill="${fill}" stroke="#111" stroke-width="${sw}" stroke-linejoin="round">${words}</text>`;   // big letters to colour (the «قمر» page)
     return `<${t} ${attrs} fill="${fill}" stroke="#111" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
   }).join('');
 }
@@ -552,7 +625,7 @@ async function buildThumb(p) {
 // ---------- saving (IndexedDB, one picture per page) ----------
 let dbp = null;
 function db() {
-  if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('kidcolor', 1); r.onupgradeneeded = () => r.result.createObjectStore('pages'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('kidcolor', 2); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('pages')) d.createObjectStore('pages'); if (!d.objectStoreNames.contains('works')) d.createObjectStore('works', { keyPath: 'id', autoIncrement: true }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   return dbp;
 }
 async function dbGet(k) { try { const d = await db(); return await new Promise(r => { const q = d.transaction('pages').objectStore('pages').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; } }
@@ -581,7 +654,9 @@ async function showPage(i) {
   warmRegions(page);
   const saved = await dbGet(PAGES[page].name);
   if (saved) { const bmp = await createImageBitmap(saved); pctx.drawImage(bmp, 0, 0); }
+  workForPage = null;
   await buildRegions(PAGES[page]);
+  if (!PAGES[page].shapes.length) checkBlank(true);
   if (thumbs[page]) document.querySelector('#pagesBtn img').src = thumbs[page];
 }
 
@@ -649,11 +724,15 @@ async function buildRegions(p) {
   checkMatch(true);
 }
 function scheduleCheck() { clearTimeout(checkTimer); checkTimer = setTimeout(() => { if (strokes.size) scheduleCheck(); else checkMatch(false); }, 900); }
+// a finished picture is celebrated whatever its colours (effort, not accuracy): «رسمة حلوة!»
+// and saved to «ذكرياتي»; colouring it like the example still earns the big party
+let effortDone = false, workForPage = null;   // workForPage: the «ذكرياتي» entry of the picture finished in this sitting
+const EFFORT_SAY = { show: 'رسمة حلوة!', say: 'واو! كمّلتي الرسمة!' };
 function checkMatch(silent) {
-  if (!regions || !regions.length) return;
+  if (!regions || !regions.length) { checkBlank(silent); return; }
   smallCtx.clearRect(0, 0, GW, GH); smallCtx.drawImage(paint, 0, 0, GW, GH);
   const d = smallCtx.getImageData(0, 0, GW, GH).data;
-  let all = true; const newly = [];
+  let all = true, covered = 0, total = 0; const newly = [];
   regions.forEach((r, idx) => {
     let ok = 0, painted = 0;
     for (const i of r.cells) {
@@ -663,13 +742,29 @@ function checkMatch(silent) {
       if (sameColour([d[k], d[k + 1], d[k + 2]], r.target)) ok++;
     }
     const n = r.cells.length;
+    if (!r.optional) { covered += painted; total += n; }
     const good = ok / n >= 0.8 || (r.optional && painted / n < 0.2);
     if (good && !matchedSet.has(idx)) { matchedSet.add(idx); if (!r.optional || painted) newly.push(r); }
     if (!good) { matchedSet.delete(idx); all = false; }
   });
-  if (silent) { celebrated = all; return; }
-  if (all && !celebrated) { celebrated = true; celebrate(); }
-  else { if (!all) celebrated = false; newly.forEach((r, i) => setTimeout(() => partyPop(r), i * 180)); }
+  const cover = total ? covered / total : 0;
+  if (silent) { celebrated = all; effortDone = all || cover >= 0.75; return; }
+  if (all && !celebrated) { celebrated = true; effortDone = true; celebrate(); saveWork(); return; }
+  if (!all) celebrated = false;
+  newly.forEach((r, i) => setTimeout(() => partyPop(r), i * 180));
+  if (!all && cover >= 0.75 && !effortDone) { effortDone = true; celebrate(EFFORT_SAY); saveWork(); }
+  if (cover < 0.4) { effortDone = false; workForPage = null; }
+}
+// the blank sheet has no regions: a page that is well covered counts as finished
+function checkBlank(silent) {
+  if (PAGES[page].shapes.length) return;
+  smallCtx.clearRect(0, 0, GW, GH); smallCtx.drawImage(paint, 0, 0, GW, GH);
+  const d = smallCtx.getImageData(0, 0, GW, GH).data; let n = 0;
+  for (let i = 3; i < d.length; i += 16) if (d[i] > 128) n++;
+  const cover = n / (d.length / 16);
+  if (silent) { effortDone = cover >= 0.18; return; }
+  if (cover >= 0.18 && !effortDone) { effortDone = true; celebrate(EFFORT_SAY); saveWork(); }
+  if (cover < 0.05) { effortDone = false; workForPage = null; }
 }
 
 // ---------- the party ----------
@@ -1159,7 +1254,7 @@ function showTv(state) {
 document.getElementById('airplayOk').onclick = () => document.getElementById('airplay').classList.remove('show');
 async function helper(path) { try { const r = await fetch(HELPER + path, { cache: 'no-store' }); return await r.json(); } catch { return null; } }
 let tvBusy = false;
-tvBtn.onclick = () => { if (!tvBusy) openGate(() => airplayMode ? document.getElementById('airplay').classList.add('show') : startCast()); };
+tvBtn.onclick = () => { if (tvBusy) return; if (airplayMode) document.getElementById('airplay').classList.add('show'); else startCast(); };   // the parents corner itself is behind the gate
 async function startCast() {
   if (tvBusy) return; tvBusy = true; tvBtn.classList.add('busy'); pop(520);
   const s = await helper('/cast');

@@ -185,6 +185,9 @@ function giveHint(spoken) {
 // ---------- room intros (the first visits), idle nudges ----------
 const INTRO = { color: 'يلا نلوّن! اختاري لون وارسمي', nails: 'يلا نسوي أظافر حلوة! أول شي نغسل اليد', hair: 'يلا نسوي شعرك! أول شي نغسله', makeup: 'يلا نسوي مكياج! أول شي نغسل الوجه', clothes: 'يلا نلبس! اختاري فستان حلو', photo: 'يلا نتصوّر! اضغطي الكاميرا' };
 const GUIDE = loadJSON('qamar-guide', { seen: {} });
+// parents can switch off Lulu speaking up by herself (room intros, idle nudges, the ghost hand);
+// she still helps when Qamar taps her, and the «يلا نتجهز» journey still guides
+let HINTS = true; try { HINTS = localStorage.getItem('qamar-hints') !== '0'; } catch {}
 let lastTouch = performance.now(), idleNudges = 0, introTimer = 0;
 function introFor(tab) {
   clearTimeout(introTimer);
@@ -200,12 +203,13 @@ function introFor(tab) {
 function onScreen(tab) {
   luluPlace(); ghostStop(); clearTimeout(introTimer); idleNudges = 0; lastTouch = performance.now();
   if (tab === 'home') return;
+  setTimeout(() => discover('room:' + tab), 0);   // first time in this room: a sticker (album.js runs after this file)
   if (J.on && tab === J.order[J.i]) {
     if (!J.intro[J.i]) { J.intro[J.i] = 1; saveJ(); introFor(tab); }
     return;
   }
   const seen = GUIDE.seen[tab] || 0;
-  if (seen < 2 && INTRO[tab]) { GUIDE.seen[tab] = seen + 1; saveSoon('qamar-guide', () => GUIDE, 200); introFor(tab); }
+  if (HINTS && seen < 2 && INTRO[tab]) { GUIDE.seen[tab] = seen + 1; saveSoon('qamar-guide', () => GUIDE, 200); introFor(tab); }
 }
 window.onRoomShown = (tab, id) => { if (id !== 'nailart') onScreen(tab); else { luluPlace(); ghostStop(); } };
 document.addEventListener('pointerdown', e => {
@@ -214,11 +218,12 @@ document.addEventListener('pointerdown', e => {
   const el = e.target.closest && e.target.closest('button, .sz');
   if (el) { const t = labelOf(el); if (t) speakLabel(t); }
 }, { capture: true });
-function dialogOpen() { return ['look', 'who', 'ask', 'parents', 'pages', 'photoView', 'album', 'bed', 'cust', 'crop'].some(id => { const d = document.getElementById(id); return d && !d.hidden; }) || gate.classList.contains('show'); }
+function dialogOpen() { return ['look', 'who', 'ask', 'parents', 'pages', 'photoView', 'album', 'bed', 'cust', 'crop', 'works', 'workView', 'cgame'].some(id => { const d = document.getElementById(id); return d && !d.hidden; }) || gate.classList.contains('show'); }
 setInterval(() => {
   if (document.hidden || dialogOpen()) return;
   const s = screenNow(), idle = performance.now() - lastTouch;
   journeyTick(s);
+  if (!HINTS && !J.on) return;
   if (idle < 13000 || idleNudges >= 2 || performance.now() < luluBusyUntil) return;
   if (s === 'home') { if (idleNudges < 1) { idleNudges++; lastTouch = performance.now(); sayClip('هلا قموري! أنا لولو. يلا نلعب؟', 2); ghostShow([{ ...centerOf(document.getElementById('playBtn')) }]); } return; }
   if (s === 'color' || s === 'nailart') return;
@@ -304,3 +309,9 @@ playBtn.addEventListener('pointerdown', e => {
 luluPlace();
 if (!salonEl.hidden && room) { buildSide(); updateHint(); }
 onScreen(tabNow());
+
+// ---------- parents: Lulu's hints on / off ----------
+const hintSeg = document.getElementById('hintSeg');
+function markHintSeg() { hintSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (HINTS ? '1' : '0'))); }
+hintSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { HINTS = b.dataset.v === '1'; try { localStorage.setItem('qamar-hints', HINTS ? '1' : '0'); } catch {} if (!HINTS) ghostStop(); markHintSeg(); pop(800); }));
+markHintSeg();

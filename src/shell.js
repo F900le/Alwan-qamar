@@ -78,7 +78,7 @@ homeGirlCv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopProp
 homeEl.addEventListener('pointerdown', e => homeLookAt(e.clientX, e.clientY), { capture: true });
 // parents corner
 const parentsEl = document.getElementById('parents');
-document.getElementById('parentsBtn').onpointerdown = e => { e.preventDefault(); parentsEl.hidden = false; pop(500); };
+document.getElementById('parentsBtn').onpointerdown = e => { e.preventDefault(); openGate(() => { parentsEl.hidden = false; pop(500); }); };   // grown-ups only
 document.getElementById('parentsOk').onclick = () => { parentsEl.hidden = true; pop(700); };
 parentsEl.addEventListener('pointerdown', e => { if (e.target === parentsEl) parentsEl.hidden = true; });
 // the little question before anything is wiped: big ✓ / ✗ (closes itself after a while)

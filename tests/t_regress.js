@@ -66,11 +66,13 @@ const ARGS = ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--d
   // tool labels in a salon room through real taps
   await p.evaluate(() => openRoom('nails')); await p.waitForTimeout(300);
   await tapSel('#sTools .btn[data-tool="file"]'); await p.waitForTimeout(1700); await tapSel('#sTools .btn[data-tool="polish"]'); await p.waitForTimeout(400); await tapSel('#sPolish .psw');
-  // parents corner: mute + TV gate
+  // parents corner: behind the grown-ups gate; then mute, and the TV button (no second gate)
   await p.evaluate(() => goHome()); await p.waitForTimeout(300);
   await p.evaluate(() => document.getElementById('parentsBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  r.gate = await p.evaluate(() => gate.classList.contains('show') && document.getElementById('parents').hidden);
+  await p.evaluate(() => { for (const d of gateCode) gateKey(d); }); await p.waitForTimeout(200);
   await p.click('#muteP'); r.muted = await p.evaluate(() => MUTED); await p.click('#muteP');
-  await p.evaluate(() => { document.getElementById('tv').style.display = ''; }); await p.click('#tv'); r.gate = await p.evaluate(() => gate.classList.contains('show'));
+  await p.evaluate(() => { document.getElementById('tv').style.display = ''; }); await p.click('#tv'); r.tv = await p.evaluate(() => document.getElementById('airplay').classList.contains('show') || tvBusy);
   r.said = await p.evaluate(() => __said);
   console.log(JSON.stringify(r, null, 0), errs);
   await b.close();

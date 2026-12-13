@@ -27,8 +27,8 @@ function bedWarn() {
 }
 function goToBed() {
   BED.asleep = Date.now(); saveBed();
-  inHandEnd(); dryerOn = false; if (typeof stageStop === 'function') stageStop();
-  ['look', 'who', 'ask', 'parents', 'pages', 'photoView', 'album', 'cust'].forEach(id => { const d = document.getElementById(id); if (d) d.hidden = true; });
+  inHandEnd(); dryerOn = false; if (typeof stageStop === 'function') stageStop(); if (typeof closeColorGame === 'function') closeColorGame(true);
+  ['look', 'who', 'ask', 'parents', 'pages', 'photoView', 'album', 'cust', 'works', 'workView'].forEach(id => { const d = document.getElementById(id); if (d) d.hidden = true; });
   bedEl.hidden = false; bedT0 = performance.now(); fitBed(); if (!bedRaf) bedRaf = requestAnimationFrame(bedLoop);
   setTimeout(() => sayClip('تصبحين على خير يا قمر', 2), 900);
   lullabyStop = lullaby();
