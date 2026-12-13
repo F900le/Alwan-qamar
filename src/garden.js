@@ -31,7 +31,6 @@ const FRIEND_SAY = {
   '05-elephant': 'الفيل عنده خرطوم طويل!', '06-duck': 'البطة تقول: كواك كواك!', '07-turtle': 'السلحفاة تمشي شوي شوي!',
   '08-butterfly': 'الفراشة تطير!', '09-rabbit': 'الأرنب ينط ينط!', '10-bear': 'الدب يحب العسل!', '15-flower': 'وردة', '16-car': 'سيارة',
 };
-const shadeHex = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join(''); };
 
 // ---------- from a finished page: its main colour, and (for some pages) a cut-out of her drawing ----------
 const CUT_S = 4, CUT_W = Math.floor(1240 / CUT_S), CUT_H = Math.floor(H / CUT_S);   // the page without its example box, at a quarter
@@ -135,15 +134,11 @@ async function friendUrl(p) {
   const b = await dbGet('friend:' + p); if (!b) return null;
   return (friendUrls[p] = URL.createObjectURL(b));
 }
-function flowerSvg(f) {   // drawn with its foot at (0,0)
-  const tall = f.s % 3 === 0 ? 6 : f.s % 3 === 1 ? 0 : 3, h = (FLOWER_SLOTS[f.s][1] > 714 ? 46 : 38) + tall, dk = shadeHex(f.c, -.3);
-  let head = '';
-  if (f.k === 1) head = `<path d="M-11 ${-h + 1}q0-17 11-20q11 3 11 20q-11 9-22 0z" fill="${f.c}" stroke="${dk}" stroke-width="2"/><path d="M-4 ${-h - 13}l4 9l4-9" fill="none" stroke="${dk}" stroke-width="1.6"/>`;
-  else if (f.k === 2) { for (let i = 0; i < 5; i++) head += `<ellipse cx="0" cy="-9" rx="6.5" ry="9" fill="${f.c}" stroke="${dk}" stroke-width="1.6" transform="translate(0 ${-h}) rotate(${i * 72})"/>`; head += `<circle cx="0" cy="${-h}" r="5" fill="#FFFFFF" stroke="${dk}" stroke-width="1.4"/>`; }
-  else { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; head += `<circle cx="${(Math.cos(a) * 9).toFixed(1)}" cy="${(-h + Math.sin(a) * 9).toFixed(1)}" r="7" fill="${f.c}" stroke="${dk}" stroke-width="1.6"/>`; } head += `<circle cx="0" cy="${-h}" r="6" fill="#FFD54F" stroke="#F9A825" stroke-width="1.6"/>`; }
-  return `<path d="M0 0V${-h + 4}" stroke="#43A047" stroke-width="4" stroke-linecap="round"/><path d="M0 ${-h * .35}q-15-3-17-14q13 0 17 10z" fill="#66BB6A"/><path d="M0 ${-h * .5}q15-3 17-14q-13 0-17 10z" fill="#66BB6A"/>${head}`;
+function flowerSvg(f) {   // drawn with its foot at (0,0), in house units, the «C» way (world.js)
+  const tall = f.s % 3 === 0 ? 9 : f.s % 3 === 1 ? 0 : 5, h = (FLOWER_SLOTS[f.s][1] > 714 ? 66 : 56) + tall;
+  return WORLD.flower(f.c, h, f.k);
 }
-const flySvg = c => { const dk = shadeHex(c, -.35); return `<g class="wings"><ellipse cx="-10" cy="-6" rx="10" ry="9" fill="${c}" stroke="${dk}" stroke-width="1.6"/><ellipse cx="10" cy="-6" rx="10" ry="9" fill="${c}" stroke="${dk}" stroke-width="1.6"/><ellipse cx="-7" cy="7" rx="7" ry="6" fill="${c}" stroke="${dk}" stroke-width="1.6"/><ellipse cx="7" cy="7" rx="7" ry="6" fill="${c}" stroke="${dk}" stroke-width="1.6"/><circle cx="-10" cy="-7" r="2.6" fill="#FFFFFF" opacity=".8"/><circle cx="10" cy="-7" r="2.6" fill="#FFFFFF" opacity=".8"/></g><rect x="-2" y="-11" width="4" height="21" rx="2" fill="#5D4037"/>`; };
+const flySvg = c => WORLD.fly(c);
 const FLY_PATH = [[120, 300], [210, 170], [360, 70], [520, 20], [690, 60], [830, 160], [910, 300], [780, 250], [620, 150], [450, 120], [300, 190], [180, 260], [120, 300]];
 let gardenSvg = null;
 async function drawGarden(revealAfter = Infinity) {
@@ -160,18 +155,19 @@ async function drawGarden(revealAfter = Infinity) {
   const imgSize = it => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth / Math.max(1, i.naturalHeight)); i.onerror = () => res(1); i.src = it.url; });
   for (const it of shown) it.ar = await imgSize(it);
   const img = (it, h) => { const w = Math.round(h * it.ar); return `<image href="${it.url}" xlink:href="${it.url}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`; };
+  WORLD.begin();
   let m = `<svg class="garden" viewBox="0 0 1000 720" preserveAspectRatio="none" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">`;
-  m += `<g class="path"><ellipse cx="500" cy="700" rx="15" ry="5" fill="#E9DDD0" stroke="#BCA58E" stroke-width="2"/><ellipse cx="503" cy="713" rx="16" ry="5.5" fill="#E9DDD0" stroke="#BCA58E" stroke-width="2"/><ellipse cx="498" cy="727" rx="17" ry="6" fill="#E9DDD0" stroke="#BCA58E" stroke-width="2"/></g>`;
   const fl = GARDEN.flowers.slice().sort((a, b) => FLOWER_SLOTS[a.s][1] - FLOWER_SLOTS[b.s][1]);   // back row first
   const flower = f => { const [x, y] = FLOWER_SLOTS[f.s]; return `<g transform="translate(${x} ${y})"><g class="fl${f.t > revealAfter ? ' new' : ''}">${flowerSvg(f)}</g></g>`; };
   m += fl.filter(f => FLOWER_SLOTS[f.s][1] < 714).map(flower).join('');
-  if (plant) m += `<g transform="translate(440 714)"><g class="fr plant${plant.t > revealAfter ? ' new' : ''}" data-p="${plant.p}">${img(plant, plant.h)}</g></g>`;
+  if (plant) m += `<g transform="translate(60 745)"><g class="fr plant${plant.t > revealAfter ? ' new' : ''}" data-p="${plant.p}">${img(plant, plant.h)}</g></g>`;
   m += fl.filter(f => FLOWER_SLOTS[f.s][1] >= 714).map(flower).join('');
-  if (bowl) m += `<g transform="translate(560 732)"><g class="bowl${bowl.t > revealAfter ? ' new' : ''}" data-p="${bowl.p}"><path d="M-40 -42a40 40 0 1 0 80 0z" fill="#4FC3F7" opacity=".5"/><g class="swim">${img(bowl, bowl.h)}</g><circle cx="0" cy="-40" r="40" fill="#E1F5FE" fill-opacity=".25" stroke="#81D4FA" stroke-width="3"/><ellipse cx="0" cy="-78" rx="22" ry="5" fill="none" stroke="#81D4FA" stroke-width="3"/><path d="M-24 -60a28 28 0 0 1 10-12" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/></g></g>`;
+  if (bowl) m += `<g transform="translate(500 748)">${WORLD.stool()}</g><g transform="translate(500 748)"><g class="bowl${bowl.t > revealAfter ? ' new' : ''}" data-p="${bowl.p}"><path d="M-40 -42a40 40 0 1 0 80 0z" fill="#4FC3F7" opacity=".5"/><g class="swim">${img(bowl, bowl.h)}</g><circle cx="0" cy="-40" r="40" fill="#E1F5FE" fill-opacity=".25" stroke="#81D4FA" stroke-width="3"/><ellipse cx="0" cy="-78" rx="22" ry="5" fill="none" stroke="#81D4FA" stroke-width="3"/><path d="M-24 -60a28 28 0 0 1 10-12" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/></g></g>`;
   walkers.forEach((it, i) => { m += `<g class="fr walk" data-i="${i}" data-p="${it.p}"><g class="bob${it.t > revealAfter ? ' new' : ''}">${img(it, it.h)}</g></g>`; });
   GARDEN.flies.forEach((f, i) => { m += `<g class="fly" data-i="${i}"><g class="flap${f.t > revealAfter ? ' new' : ''}">${flySvg(f.c)}</g></g>`; });
   if (flyer) m += `<g class="fly mine" data-i="3"><g class="flap${flyer.t > revealAfter ? ' new' : ''}">${img(flyer, flyer.h)}</g></g>`;
   m += `</svg>`;
+  m = m.replace('aria-hidden="true">', 'aria-hidden="true"><defs>' + WORLD.gardenDefs() + '</defs>');
   const tmp = document.createElement('div'); tmp.innerHTML = m; const svg = tmp.firstChild;
   if (gardenSvg && gardenSvg.parentNode) gardenSvg.replaceWith(svg); else house.appendChild(svg);
   gardenSvg = svg; svg.addEventListener('pointerdown', gardenTap);
@@ -182,7 +178,7 @@ function gardenAnimate(svg, walkers, bowl, plant) {
   const loop = (el, frames, ms, extra = {}) => el && el.animate && el.animate(frames, { duration: ms, iterations: Infinity, ...extra });
   const SPEED = { walk: 24000, crawl: 44000, hop: 19000, drive: 11000, float: 32000 };
   svg.querySelectorAll('.fr.walk').forEach(g => {
-    const it = walkers[+g.dataset.i], i = +g.dataset.i, x1 = 175 + i * 38, x2 = 825 - i * 30, y = 730 + (i % 2) * 4, f = it.face;
+    const it = walkers[+g.dataset.i], i = +g.dataset.i, x1 = 150 + i * 40, x2 = 880 - i * 34, y = 792 + (i % 2) * 8, f = it.face;
     const sc = dir => (f === 0 ? 1 : dir * f), at = (x, d) => `translate(${x}px,${y}px) scale(${sc(d)},1)`;
     loop(g, [{ transform: at(x1, 1) }, { transform: at(x2, 1), offset: .49 }, { transform: at(x2, -1), offset: .5 }, { transform: at(x1, -1), offset: .99 }, { transform: at(x1, 1) }],
       SPEED[it.kind] || 24000, { delay: -(i * 7300 + 2100), easing: 'linear' });

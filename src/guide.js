@@ -225,7 +225,7 @@ setInterval(() => {
   journeyTick(s);
   if (!HINTS && !J.on) return;
   if (idle < 13000 || idleNudges >= 2 || performance.now() < luluBusyUntil) return;
-  if (s === 'home') { if (idleNudges < 1) { idleNudges++; lastTouch = performance.now(); sayClip('هلا قموري! أنا لولو. يلا نلعب؟', 2); ghostShow([{ ...centerOf(document.getElementById('playBtn')) }]); } return; }
+  if (s === 'home') { if (idleNudges < 1) { idleNudges++; lastTouch = performance.now(); sayClip('هلا قموري! أنا لولو. يلا نلعب؟', 2); ghostShow([{ ...centerOf(document.getElementById('playBtn')) }]); const pb = document.getElementById('playBtn'); pb.classList.add('invite'); setTimeout(() => pb.classList.remove('invite'), 6000); } return; }
   if (s === 'color' || s === 'nailart') return;
   idleNudges++; lastTouch = performance.now();
   if (idleNudges === 2) sayClip('وين قموري؟ يلا نكمّل!', 2);

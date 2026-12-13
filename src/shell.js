@@ -23,7 +23,8 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let zoomAnim = null;
 function zoomT(id) {
   const b = homeEl.querySelector(`.room[data-room="${id}"]`); if (!b) return null;
-  const r = offsetIn(b, homeEl), W = homeEl.offsetWidth, H = homeEl.offsetHeight; if (!r.w || !W) return null;
+  const f = WORLD_FIT, q = offsetIn(b, homeEl.querySelector('.world')), W = homeEl.offsetWidth, H = homeEl.offsetHeight; if (!q.w || !W) return null;
+  const r = { x: f.ox + q.x * f.k, y: f.oy + q.y * f.k, w: q.w * f.k, h: q.h * f.k };
   const k = Math.max(W / r.w, H / r.h) * 1.04, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
   return `translate(${(W / 2 - k * cx).toFixed(1)}px, ${(H / 2 - k * cy).toFixed(1)}px) scale(${k.toFixed(3)})`;
 }

@@ -16,6 +16,7 @@ let bedRaf = 0, bedT0 = 0, lullabyStop = null, bedStoryTimer = 0;
 setInterval(() => {
   if (document.hidden || BED.asleep || !BED.min) return;
   BED.used += 5;
+  if (BED.used >= BED.min * 60 - 120) worldTime('dusk');
   if (!BED.warned && BED.used >= BED.min * 60 - 60) { BED.warned = 1; bedWarn(); }
   if (BED.used >= BED.min * 60) goToBed();
   saveBed();
@@ -26,6 +27,7 @@ function bedWarn() {
   setTimeout(() => sayClip('قرّب وقت النوم!', 2), 400);
 }
 function goToBed() {
+  worldTime('night');
   BED.asleep = Date.now(); saveBed();
   inHandEnd(); dryerOn = false; if (typeof stageStop === 'function') stageStop(); if (typeof closeColorGame === 'function') closeColorGame(true);
   ['look', 'who', 'ask', 'parents', 'pages', 'photoView', 'album', 'cust', 'works', 'workView'].forEach(id => { const d = document.getElementById(id); if (d) d.hidden = true; });
@@ -37,7 +39,7 @@ function goToBed() {
   if (bvMeta() && !MUTED) bedStoryTimer = setTimeout(async () => { if (bedEl.hidden) return; if (!(await bvPlayNow(music))) music(); }, 3400);
   else music();
 }
-function wakeUp() { BED.asleep = 0; BED.used = 0; BED.warned = 0; saveBed(); bedEl.hidden = true; clearTimeout(bedStoryTimer); bvStop(); if (lullabyStop) lullabyStop(); lullabyStop = null; pop(900); }
+function wakeUp() { worldTime('day'); BED.asleep = 0; BED.used = 0; BED.warned = 0; saveBed(); bedEl.hidden = true; clearTimeout(bedStoryTimer); bvStop(); if (lullabyStop) lullabyStop(); lullabyStop = null; pop(900); }
 document.getElementById('bedLock').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); openGate(wakeUp); });
 bedEl.addEventListener('pointerdown', e => {   // a touch makes a star twinkle, nothing else
   if (e.target.closest('#bedLock')) return; e.preventDefault();
@@ -108,6 +110,7 @@ const SLEEP_L = { eyes: 'closed', open: 1, lx: 0, ly: 0, mouth: null, dx: 0, dy:
 // the parents' setting
 const bedSeg = document.getElementById('bedSeg');
 function markBedSeg() { bedSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === BED.min)); }
-bedSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { BED.min = +b.dataset.v; BED.used = 0; BED.warned = 0; saveBed(); markBedSeg(); pop(800); }));
+bedSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { BED.min = +b.dataset.v; BED.used = 0; BED.warned = 0; worldTime('day'); saveBed(); markBedSeg(); pop(800); }));
 markBedSeg();
 if (BED.asleep) setTimeout(goToBed, 300);
+if (!BED.asleep && BED.min && BED.used >= BED.min * 60 - 120) worldTime('dusk');   // opened again close to bedtime: the evening is already here

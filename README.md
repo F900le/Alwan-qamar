@@ -16,7 +16,7 @@ It runs in any modern browser, including Safari on iPadOS 15.5, and needs no ser
 | Play | Online at https://f900le.github.io/Alwan-qamar/ , or open `dist/index.html` in a browser. |
 | Install | On the iPad: open https://f900le.github.io/Alwan-qamar/dist/ in Safari, then Share → Add to Home Screen. |
 | Build | Run `python3 build.py`, which writes `dist/index.html`, `dist/sw.js`, `dist/manifest.webmanifest` and the app icons. |
-| Test | Run `npm install`, then `node tests/t_regress.js` (or any `tests/t_*.js`). Tests need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path. `t_pwa.js` and `t_backup_touch.js` need the game on a web address: run `python3 -m http.server 8765` inside `dist/` first, and give `t_backup_touch.js` `URL=http://localhost:8765/index.html`. |
+| Test | Run `npm install`, then `node tests/t_regress.js` (or any `tests/t_*.js`). `t_homec.js` checks the home world on six screen shapes and exits with 1 when something fails. `t_p3d.js` needs a face photo at `shots/test_face.jpg`. Tests need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path. `t_pwa.js` and `t_backup_touch.js` need the game on a web address: run `python3 -m http.server 8765` inside `dist/` first, and give `t_backup_touch.js` `URL=http://localhost:8765/index.html`. |
 
 `build.py` does two checks when it builds:
 
@@ -27,24 +27,25 @@ It runs in any modern browser, including Safari on iPadOS 15.5, and needs no ser
 
 ```
 build.py               concatenates everything into dist/index.html, writes the app files (32 lines)
-src/template.html      page markup + CSS + the colouring room + shared engine (1447)
+src/template.html      page markup + CSS + the colouring room + shared engine (1474)
 src/salon_core.js      room framework (defineRoom), the hand, nails, nail art (849)
 src/dress.js           full-body figure, wardrobe, clothes room, photo room (595)
 src/girl.js            customers model, face/hair drawing, hair room, makeup room (545)
 src/guide.js           Lulu the guide, spoken button names, ghost hand, journey, hints switch (317)
-src/house.js           the dollhouse home screen: SVG house, room art, layout (305)
+src/house.js           the dollhouse home screen: room art, the world canvas fitted to the screen, time of day (289)
+src/world.js           the home world drawn as SVG: sky, lawn, house, porch, balloons, easel, album, garden pieces (224)
 src/scenes.js          room backgrounds drawn once into cached canvases (238)
 src/life.js            the living girl: blinks, gaze, reactions, hair spring (158)
 src/surprises.js       hidden tap surprises in rooms and around the house (119)
 src/occasions.js       Ramadan/Eid: kaftan, lantern, photo backdrops, house deco (118)
-src/bedtime.js         play timer, yawn warning, night scene, lullaby (109)
+src/bedtime.js         play timer, dusk on the home, yawn warning, night scene, lullaby (116)
 src/icons.js           the custom SVG icon set (107)
-src/shell.js           home screen behaviour, zoom in/out of rooms, parents corner (99)
+src/shell.js           home screen behaviour, zoom in/out of rooms, parents corner (100)
 src/customers.js       customer picker, Mum/Dad photo pick + crop (78)
 src/stage.js           the dance stage and its synthesized tune (74)
 src/album.js           sticker album, earned-sticker animation, discovery stickers; none at bedtime (62)
-src/gallery.js         «ذكرياتي»: finished drawings and photos by month, small copies, saving behind the grown-ups' number (110)
-src/garden.js          the garden: flowers in her colours, butterflies, her drawings cut out and alive (232)
+src/gallery.js         «ذكرياتي»: finished drawings and photos by month, small copies, the newest on the easel, saving behind the grown-ups' number (118)
+src/garden.js          the garden: flowers in her colours, butterflies, her drawings cut out and alive (229)
 src/colorgame.js       the balloons: a choice of four learning games (colours, shapes, animals, big and small) (152)
 src/greet.js           Lulu remembers: the greeting by time of day and what is really new (27)
 src/bedvoice.js        the parents' bedtime story, recorded in the parents corner, played at bedtime (69)
@@ -53,6 +54,7 @@ src/pwa.js             links the manifest and icons and registers sw.js on https
 src/sw.js              the offline service worker (copied to dist/ with the build id) (18)
 src/manifest.webmanifest  app name, icons, full screen (copied to dist/)
 src/app-icons/         the home-screen icons, 180/192/512 px
+src/fonts/             the license of the home's lettering (the font itself is embedded in template.html)
 src/handgeom.js        precomputed hand outline geometry (1 long line)
 src/animals.json       the 16 colouring pages as shape data (a 'text' shape draws «قمر»)
 src/voices.json        233 voice clips: { "exact Arabic text": base64 MP3 }
@@ -70,7 +72,7 @@ index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
 
 ## How the pieces fit
 
-- **One shared script, no imports.** `build.py` inlines the salon modules in this fixed order: handgeom, salon_core, girl, dress, life, scenes, house, shell, surprises, stage, occasions, customers, guide, album, gallery, garden, colorgame, backup, pwa, greet, bedvoice, bedtime. Later modules use globals from earlier ones, so the order matters. Function declarations are hoisted across modules, but a `const`/`let` of a later module doesn't exist yet while an earlier module runs; code that runs at load and needs one waits with `setTimeout(..., 0)`.
+- **One shared script, no imports.** `build.py` inlines the salon modules in this fixed order: handgeom, salon_core, girl, dress, life, scenes, world, house, shell, surprises, stage, occasions, customers, guide, album, gallery, garden, colorgame, backup, pwa, greet, bedvoice, bedtime. Later modules use globals from earlier ones, so the order matters. Function declarations are hoisted across modules, but a `const`/`let` of a later module doesn't exist yet while an earlier module runs; code that runs at load and needs one waits with `setTimeout(..., 0)`.
 - **Rooms are objects.** `defineRoom(id, { tools, bottom(), pick(), down/move/up(), draw(), hint(), buildSide() })` registers a room. The shell builds the tool column, the bottom tray and the side column from that object. `hint()` returns the next tool Lulu should suggest.
 - **Placeholders in `template.html`:**
 
@@ -131,6 +133,16 @@ Old saves are migrated on load. For example, a pre-customers `qamar-girl` become
 
 Every new finished drawing plants a flower in its main colour along the front of the house (22 slots, filled from the path outwards, the oldest replaced when full); every learning game won brings a butterfly (three fly round the roof). When she finishes an animal page (or the flower or the car), `garden.js` cuts her colouring out along the black outline: a flood fill from the page edge on the line barrier, at a quarter size, gives the paper around the drawing, which becomes transparent. The cut-out flies off the page towards the house, and lives in the garden: walkers, a hopping rabbit, the turtle, the car, the duck, the fish in a bowl, her flower in the path and her butterfly round the roof. Everything in the garden is drawn inside the house picture (house units 1000 × 720), always below the rooms, so it never covers a button. What is new since the last visit grows in front of her eyes and Lulu points it out.
 
+## The home world
+
+The home is one picture, not a page of buttons: a fixed world canvas that `layoutHome()` (house.js) scales to the screen as a whole and centres; the sky and the lawn reach past its edges, so any spare space is more sky or more grass. There are four shapes of it in `WORLD.LAY` (world.js): 1180 × 820 lying down, 820 × 1180 standing up, and for phones 660 × 1340 and 1476 × 720. Each one places the same things: the house (still in its own 1000 × 720 units, so the rooms and the garden stay where they were), the porch whose door is «يلا نتجهز», the balloons for the learning games, the easel for «ذكرياتي», the album on its stump, the girl, Lulu on her stone, and the stepping-stone path.
+
+- **Only what really happened.** The easel shows her newest drawing or photo, and stays empty until there is one. New stickers and new drawings show as a few sparkles on the book and the easel, never as a red number. The garden draws exactly what is in `GARDEN`.
+- **Time of day.** `#home[data-time]` is `day`, `dusk` from two minutes before the bedtime the parents set (`bedtime.js`), and `night` while she sleeps; waking up brings the day back over six seconds. With no bedtime set it stays day.
+- **Drawn, not emoji.** The tap surprises (hearts from the chimney, butterflies from the bushes, stars from the sun, flowers on the lawn) are small SVG drawings from world.js.
+- **Lettering.** The greeting, the room plaques and the porch sign use a subset of Baloo Bhaijaan 2 (SIL Open Font License) embedded in template.html, holding only the letters of those words. If a label changes, make a new subset that includes its letters (`pyftsubset` with `--layout-features='*'`), or the new letters fall back to the system font.
+- **The camera.** A room door still flies the camera into its room: `zoomT()` (shell.js) converts the room's place in the world through the world's scale (`WORLD_FIT`).
+
 ## Install as an app
 
 On `https` (GitHub Pages) and at the top level, `pwa.js` links `manifest.webmanifest` and the icons and registers `sw.js`. The service worker caches the page and icons under `qamar-<build id>` (the build id is the page's hash, so every build refreshes it): the page network-first, the rest cache-first. Inside the claude.ai viewer and from `file://` none of this runs. A home-screen app keeps its own storage, separate from the browser's, so moving progress between them goes through the backup file.
@@ -156,11 +168,12 @@ New lines can be recorded on their own: put their batches in a separate file and
 - Don't use `ctx.filter`, regex lookbehind, or other post-2021 browser features.
 - `roundRect` is always guarded with a fallback.
 - iPad only starts audio on a finger lift. The engine unlocks audio on the first `pointerup` and plays a silent `<audio>` element once, so sound works even with the silent switch on.
-- All UI sizes are in `rem`. `setK()` in template.html picks one scale per screen, so every bar and button resizes together.
+- All UI sizes are in `rem`. `setK()` in template.html picks one scale per screen, so every bar and button resizes together. The one exception is inside the home's `.world`: it is laid out in world pixels and scaled as one by `layoutHome()`, so rem there would scale twice.
 - `navigator.share` must be called straight from a tap (see *Backup*).
 - Dark mode: the page declares `color-scheme: light dark` and keeps its own colours, so Chrome's auto-dark and Samsung Internet's dark mode leave it alone.
 
 ## Credits
 
 - Voice: "Lama - Youthful", generated with [ElevenLabs](https://elevenlabs.io).
+- Home lettering: a subset of [Baloo Bhaijaan 2](https://github.com/EkType/Baloo2), copyright 2019 The Baloo 2 Project Authors, under the SIL Open Font License 1.1 (`src/fonts/OFL-Baloo-Bhaijaan-2.txt`).
 - Some sound effects come from [Tux Paint](https://tuxpaint.org) and the freedesktop sound theme, used under their own licenses. The rest are synthesized by `tools/make_sfx.py` or in the game's code.

@@ -52,7 +52,15 @@ async function worksAddPhoto(url, t) {
 })();
 // the frame on the lawn glows when there is something new to see
 function worksSeen() { try { return +localStorage.getItem('qamar-works-seen') || 0; } catch { return 0; } }
-async function worksFresh() { const all = await worksAll(); worksBtn.classList.toggle('new', !!all.length && all[0].t > worksSeen()); }
+async function worksFresh() { const all = await worksAll(); worksBtn.classList.toggle('new', !!all.length && all[0].t > worksSeen()); easelShow(all[0]); }
+// the easel on the lawn shows her real latest drawing or photo (and stays empty until there is one)
+let easelUrl = null;
+function easelShow(w) {
+  const im = worksBtn.querySelector('.w-thumb'); if (!im) return;
+  if (easelUrl) { URL.revokeObjectURL(easelUrl); easelUrl = null; }
+  const b = w && (w.thumb || w.blob); if (!b) { im.style.display = 'none'; return; }
+  easelUrl = URL.createObjectURL(b); im.setAttribute('href', easelUrl); im.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', easelUrl); im.style.display = '';
+}
 let workUrls = [], workNow = null;
 function freeWorkUrls() { workUrls.forEach(u => URL.revokeObjectURL(u)); workUrls = []; }
 const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];

@@ -233,73 +233,56 @@ const ROOM_LABEL = { color: 'تلوين', nails: 'أظافر', hair: 'شعر', m
 const ROOM_POS = { color: [654, 206], nails: [360, 206], hair: [66, 206], makeup: [654, 428], clothes: [360, 428], photo: [66, 428] };
 
 // ---------- the house around the rooms: wooden frame, pink roof, the moon window, a chimney ----------
-const HOUSE_R = 1000 / 720;
-function houseFrameSvg() {
-  let scallops = '';
-  for (let y = 52, r = 0; y < 214; y += 23, r++) for (let x = (r % 2) * 16 - 16; x < 1010; x += 32) scallops += `<path d="M${x} ${y}a16 16 0 0 0 32 0" fill="none" stroke="#D9578A" stroke-width="3" opacity=".45"/>`;
-  const recess = Object.values(ROOM_POS).map(([x, y]) => `<rect x="${x - 4}" y="${y - 4}" width="288" height="214" rx="3" fill="#B7834F"/>`).join('');
-  let stones = ''; for (let k = 0; k < 15; k++) stones += `<path d="M${60 + k * 64} 652V676M${92 + k * 64} 676V700" stroke="#CDBBA8" stroke-width="3"/>`;
-  const bush = (cx, s) => `<g transform="translate(${cx} 700) scale(${s} 1)"><circle cx="-34" cy="-22" r="26" fill="#6DBA71"/><circle cx="0" cy="-36" r="34" fill="#7CC47F"/><circle cx="34" cy="-20" r="26" fill="#6DBA71"/><circle cx="-10" cy="-14" r="22" fill="#5FAF64"/><circle cx="22" cy="-10" r="18" fill="#5FAF64"/>${[[-30, -30, '#F48FB1'], [-6, -50, '#FFFFFF'], [18, -34, '#F48FB1'], [36, -24, '#FFF59D'], [-18, -18, '#FFFFFF']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/><circle cx="${x}" cy="${y}" r="2" fill="#FFB300"/>`).join('')}</g>`;
-  return `<svg class="frame" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
-<defs>
-<linearGradient id="hWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7DDB9"/><stop offset="1" stop-color="#EAC593"/></linearGradient>
-<linearGradient id="hRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9AFC9"/><stop offset="1" stop-color="#EC6F9B"/></linearGradient>
-<radialGradient id="hNight" cx=".4" cy=".35" r=".85"><stop offset="0" stop-color="#5C6BC0"/><stop offset="1" stop-color="#1A237E"/></radialGradient>
-<clipPath id="hRoofClip"><path d="M14 206L500 22L986 206Z"/></clipPath>
-</defs>
-<ellipse cx="500" cy="704" rx="492" ry="14" fill="#2E4A1F" opacity=".18"/>
-<rect x="740" y="64" width="58" height="96" fill="#F29BAE" stroke="#B0476B" stroke-width="4"/>
-<path d="M740 86H798M740 108H798M769 64V86M754 86V108M784 86V108" stroke="#D97A8F" stroke-width="3"/>
-<rect x="731" y="52" width="76" height="17" rx="5" fill="#F8BBD0" stroke="#B0476B" stroke-width="4"/>
-<g class="smoke" fill="#FFFFFF"><circle cx="772" cy="38" r="10"/><circle cx="788" cy="22" r="13"/><circle cx="806" cy="6" r="15"/></g>
-<rect x="50" y="188" width="900" height="464" rx="4" fill="url(#hWood)" stroke="#C99A66" stroke-width="5"/>
-${recess}
-<rect x="52" y="413" width="896" height="14" fill="#DDAE77"/><path d="M52 414H948" stroke="#FFF3E0" stroke-width="2" opacity=".85"/>
-<rect x="34" y="648" width="932" height="54" rx="9" fill="#E9DDD0" stroke="#BCA58E" stroke-width="4"/>
-<path d="M37 676H963" stroke="#CDBBA8" stroke-width="3"/>${stones}
-<path d="M14 206L500 22L986 206Z" fill="url(#hRoof)"/>
-<g clip-path="url(#hRoofClip)">${scallops}</g>
-<path d="M14 206L500 22L986 206Z" fill="none" stroke="#B0476B" stroke-width="6" stroke-linejoin="round"/>
-<path d="M4 214L500 14L996 214" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M4 214L500 14L996 214" fill="none" stroke="#F3B5CB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 6)"/>
-<circle cx="500" cy="128" r="50" fill="#FFFFFF" stroke="#B0476B" stroke-width="5"/>
-<circle cx="500" cy="128" r="39" fill="url(#hNight)"/>
-<g class="moon"><circle cx="494" cy="130" r="24" fill="#FFE082"/><circle cx="505" cy="122" r="21" fill="#2B3990"/></g>
-<g class="stars" fill="#FFFFFF"><circle cx="520" cy="146" r="2.6"/><circle cx="486" cy="104" r="2"/><circle cx="522" cy="112" r="1.6"/><circle cx="476" cy="146" r="1.6"/></g>
-${bush(46, 1)}${bush(954, -1)}
-</svg>`;
-}
+function houseFrameSvg() { return WORLD.houseFrame(ROOM_POS); }   // world.js draws it («C»: one light, soft depth)
 function buildHouse() {
   const house = document.querySelector('#home .house'); if (!house) return;
   house.innerHTML = houseFrameSvg() + Object.entries(ROOM_POS).map(([id, [x, y]]) =>
-    `<button class="room" data-room="${id}" style="left:${x / 10}%;top:${(y / 7.2).toFixed(3)}%;width:28%;height:${(206 / 7.2).toFixed(3)}%">${ROOM_ART[id]}<span class="lbl">${ROOM_LABEL[id]}</span></button>`).join('');
+    `<button class="room" data-room="${id}" style="left:${x / 10}%;top:${(y / 7.2).toFixed(3)}%;width:28%;height:${(206 / 7.2).toFixed(3)}%">${ROOM_ART[id]}<span class="lbl">${ROOM_LABEL[id]}</span></button>`).join('') + WORLD.houseLight(ROOM_POS);
 }
 buildHouse();
 
-// ---------- fitting it all: the house as big as its corner allows, everyone on the same lawn ----------
+// ---------- fitting it all: one world canvas, scaled to the screen as a whole ----------
 // (measured with offsets, never with screen rectangles: the house may be in the middle of a zoom)
 function offsetIn(el, top) { let x = 0, y = 0; for (let e = el; e && e !== top; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; }
+// the world around the house is one canvas (1180×820 lying down, 820×1180 standing up, and two phone
+// shapes) placed and scaled to the screen; the house keeps its 1000×720 units inside it, so every room
+// stays where it was
+let WORLD_FIT = { k: 1, ox: 0, oy: 0, o: '' };
+function worldPlace(el, x, y, w, h) { if (!el) return; el.style.left = x + 'px'; el.style.top = y + 'px'; if (w != null) { el.style.width = w + 'px'; el.style.height = h + 'px'; } }
+function worldInit() {
+  const home = document.getElementById('home');
+  const put = (sel, html) => { const el = home.querySelector(sel); if (el && !el.querySelector('svg.w-art')) el.insertAdjacentHTML('afterbegin', html); };
+  put('#playBtn', WORLD.porch()); put('#gameBtn', WORLD.balloons()); put('#worksBtn', WORLD.easel()); put('#albumBtn', WORLD.book()); put('#parentsBtn', WORLD.key()); put('.sun', WORLD.sun());
+  home.querySelectorAll('.cloud').forEach(c => { if (!c.firstChild) c.innerHTML = WORLD.cloud(); });
+  const m = home.querySelector('.hello i'); if (m && !m.firstChild) m.innerHTML = WORLD.crescent();
+  if (!home.dataset.time) home.dataset.time = 'day';
+}
+function worldBuild(o) {
+  const home = document.getElementById('home'), L = WORLD.LAY[o], w = home.querySelector('.world'); home.dataset.orient = o;
+  w.style.width = L.w + 'px'; w.style.height = L.h + 'px';
+  home.querySelector('.w-sky').innerHTML = WORLD.sky(o); home.querySelector('.w-ground').innerHTML = WORLD.terrain(o); home.querySelector('.w-dim').style.top = (L.horizon - 70) + 'px';
+  const hk = L.house[2]; worldPlace(home.querySelector('.house'), L.house[0], L.house[1], Math.round(1000 * hk), Math.round(720 * hk));
+  const gh = L.girl[2], gw = Math.round(gh * 600 / 880); worldPlace(document.getElementById('homeGirl'), Math.round(L.girl[0] - gw / 2), Math.round(L.girl[1] - gh * .986), gw, gh);
+  const ls = L.lulu[2]; home.style.setProperty('--lx', Math.round(L.lulu[0] - 100 * ls) + 'px'); home.style.setProperty('--ly', Math.round(L.lulu[1] - 218 * ls) + 'px'); home.style.setProperty('--lw', Math.round(200 * ls) + 'px');
+  worldPlace(home.querySelector('.hello'), L.hello[0], L.hello[1]);
+  worldPlace(home.querySelector('.sun'), L.sun[0] - 60, L.sun[1] - 60, 120, 120);
+  home.querySelectorAll('.cloud').forEach((c, i) => { const q = L.clouds[i]; c.style.display = q ? '' : 'none'; if (q) worldPlace(c, Math.round(q[0] - 66 * q[2]), Math.round(q[1] - 56 * q[2]), Math.round(160 * q[2]), Math.round(106 * q[2])); });
+  const ps = hk / .643; worldPlace(document.getElementById('playBtn'), Math.round(L.porch[0] - 112 * ps), Math.round(L.porch[1] + 120 * ps), Math.round(118 * ps), Math.round(190 * ps));
+  const obj = (id, q, vb) => worldPlace(document.getElementById(id), Math.round(q[0] + vb[0] * q[2]), Math.round(q[1] + vb[1] * q[2]), Math.round(vb[2] * q[2]), Math.round(vb[3] * q[2]));
+  obj('gameBtn', L.game, [-80, -134, 160, 250]); obj('worksBtn', L.works, [-56, -70, 112, 152]); obj('albumBtn', L.album, [-60, -72, 120, 146]);
+}
+// day, then dusk two minutes before the real bedtime, then night (bedtime.js decides)
+function worldTime(t) { const home = document.getElementById('home'); if (home && home.dataset.time !== t) home.dataset.time = t; }
 function layoutHome() {
   const home = document.getElementById('home'); if (home.hidden) return;
-  const house = home.querySelector('.house'), yard = home.querySelector('.yard'), girl = document.getElementById('homeGirl');
-  const portrait = matchMedia('(orientation: portrait)').matches;
-  let w;
-  if (portrait) {
-    yard.style.paddingBottom = '';
-    w = Math.min(yard.clientWidth, home.clientHeight * .47 * HOUSE_R);
-  } else {
-    // the house stands on the line where her feet are
-    const g = offsetIn(girl, home), y = offsetIn(yard, home);
-    const lift = Math.max(0, (y.y + y.h) - (g.y + g.h));
-    yard.style.paddingBottom = lift + 'px';
-    w = Math.min(yard.clientWidth, (yard.clientHeight - lift) * HOUSE_R);
-  }
-  w = Math.max(120, Math.floor(w));
-  house.style.width = w + 'px'; house.style.height = Math.round(w / HOUSE_R) + 'px';
-  home.style.setProperty('--hk', (w / 1000).toFixed(4));
-  // the lawn starts a little above the house's base
-  const h = offsetIn(house, home);
-  home.style.setProperty('--gt', Math.round(h.y + h.h * .965) + 'px');
+  const W = home.clientWidth, H = home.clientHeight; if (!W || !H) return;
+  const a = H / W, o = a > 1.72 ? 'tall' : a > 1.05 ? 'port' : a < 1 / 1.72 ? 'wide' : 'land', L = WORLD.LAY[o];
+  if (home.dataset.orient !== o) worldBuild(o);
+  const k = Math.min(W / L.w, H / L.h), ox = (W - L.w * k) / 2, oy = (H - L.h * k) / 2;
+  WORLD_FIT = { k, ox, oy, o };
+  home.querySelector('.world').style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px) scale(${k.toFixed(4)})`;
+  home.style.setProperty('--gt', Math.round(oy + L.grass * k) + 'px'); home.style.setProperty('--wk', k.toFixed(3));
 }
+worldInit();
 addEventListener('resize', () => { layoutHome(); });
 if (window.ResizeObserver) new ResizeObserver(() => layoutHome()).observe(document.getElementById('home'));
