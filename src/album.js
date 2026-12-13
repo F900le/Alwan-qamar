@@ -26,7 +26,10 @@ function earnStickerSoon() { clearTimeout(stkTimer); stkTimer = setTimeout(earnS
 function earnSticker() {
   const left = STICKER_SET.filter(e => !STK.have.includes(e));
   let e; if (left.length) { e = left[Math.floor(Math.random() * left.length)]; STK.have.push(e); } else { e = STICKER_SET[Math.floor(Math.random() * STICKER_SET.length)]; STK.extra = (STK.extra || 0) + 1; }
-  saveStk(); showEarned(e);
+  saveStk();
+  // asleep: no party at bedtime, the sticker just waits in the album (its badge shows it tomorrow)
+  if (!document.getElementById('bed').hidden) { updateAlbumBadge(); return; }
+  showEarned(e);
 }
 function showEarned(e) {
   const el = document.createElement('div'); el.className = 'stk-fly'; el.innerHTML = `<span>${e}</span>`; document.body.appendChild(el);

@@ -23,7 +23,7 @@ async function offerFile(blob, filename) {
   const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: filename }); return 'shared'; }
-    catch (e) { if (e && e.name === 'AbortError') return 'declined'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'declined'; if (e && e.name === 'NotAllowedError' && window.self === window.top) return 'needtap'; }
   }
   if (window.self !== window.top) return 'failed';   // inside a frame that may not download: say so instead of failing silently
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click();
@@ -58,6 +58,7 @@ async function exportBackup() {
 }
 const bkSize = blob => blob.size < 1048576 ? 'أقل من ١ ميجا' : Math.round(blob.size / 1048576) + ' ميجا';
 function bkReport(r, blob, name) {
+  if (r === 'needtap') { bkOfferSave(blob, name); return; }
   if (r === 'failed') bkSay('ما قدرت أحفظ الملف هنا. افتح اللعبة من رابط GitHub أو من اللابتوب وجرّب مرة ثانية.', true);
   else if (r === 'declined') bkSay('');
   else bkSay(`✓ النسخة جاهزة (${bkSize(blob)}): ${name}`);

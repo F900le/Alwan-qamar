@@ -12,7 +12,7 @@ function saveBed() { saveSoon('qamar-bed', () => BED, 100); }
   saveBed();
 })();
 const bedEl = document.getElementById('bed'), bedCv = document.getElementById('bedCv'), bedCtx = bedCv.getContext('2d');
-let bedRaf = 0, bedT0 = 0, lullabyStop = null;
+let bedRaf = 0, bedT0 = 0, lullabyStop = null, bedStoryTimer = 0;
 setInterval(() => {
   if (document.hidden || BED.asleep || !BED.min) return;
   BED.used += 5;
@@ -31,9 +31,13 @@ function goToBed() {
   ['look', 'who', 'ask', 'parents', 'pages', 'photoView', 'album', 'cust', 'works', 'workView'].forEach(id => { const d = document.getElementById(id); if (d) d.hidden = true; });
   bedEl.hidden = false; bedT0 = performance.now(); fitBed(); if (!bedRaf) bedRaf = requestAnimationFrame(bedLoop);
   setTimeout(() => sayClip('تصبحين على خير يا قمر', 2), 900);
-  lullabyStop = lullaby();
+  // the parents' recorded story (bedvoice.js) comes first, then the music box
+  clearTimeout(bedStoryTimer);
+  const music = () => { if (!bedEl.hidden && !lullabyStop) lullabyStop = lullaby(); };
+  if (bvMeta() && !MUTED) bedStoryTimer = setTimeout(async () => { if (bedEl.hidden) return; if (!(await bvPlayNow(music))) music(); }, 3400);
+  else music();
 }
-function wakeUp() { BED.asleep = 0; BED.used = 0; BED.warned = 0; saveBed(); bedEl.hidden = true; if (lullabyStop) lullabyStop(); pop(900); }
+function wakeUp() { BED.asleep = 0; BED.used = 0; BED.warned = 0; saveBed(); bedEl.hidden = true; clearTimeout(bedStoryTimer); bvStop(); if (lullabyStop) lullabyStop(); lullabyStop = null; pop(900); }
 document.getElementById('bedLock').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); openGate(wakeUp); });
 bedEl.addEventListener('pointerdown', e => {   // a touch makes a star twinkle, nothing else
   if (e.target.closest('#bedLock')) return; e.preventDefault();

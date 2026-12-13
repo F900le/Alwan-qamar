@@ -130,6 +130,10 @@
   #home .hspot { position: absolute; display: block; z-index: 2; border-radius: 40%; touch-action: manipulation; }
   #home .house .moon { transform-box: fill-box; transform-origin: center; }
   #home .house .deco { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+  #home .house .garden { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+  #home .house .garden .fl, #home .house .garden .fr, #home .house .garden .bowl { pointer-events: auto; cursor: pointer; }
+  #home .house .garden .fr.plant { pointer-events: none; }
+  .alive { position: fixed; z-index: 54; pointer-events: none; object-fit: contain; filter: drop-shadow(0 0 .8rem #FFF59D) drop-shadow(0 .4rem .4rem rgba(0,0,0,.2)); }
   #home .hfx { position: absolute; display: block; z-index: 6; pointer-events: none; font-size: 4.2rem; line-height: 1; font-style: normal; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
   #home .hfx.bfly { font-size: 5rem; }
   #home .hfx.drop { width: .7rem; height: 1.3rem; margin-left: -.35rem; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #64B5F6; }
@@ -159,25 +163,33 @@
   #cgame .cg-b.wiggle { animation: cgWiggle .5s ease-in-out; }
   #cgame .cg-b.glow svg { filter: drop-shadow(0 0 1.4rem #fff) drop-shadow(0 0 2.4rem #FFF59D); }
   #cgame .cg-b.popped { animation: cgPop .32s ease-out forwards; pointer-events: none; }
-  #cgAgain { position: absolute; z-index: 3; left: 50%; top: 50%; width: 22rem; height: 22rem; margin: -11rem 0 0 -11rem; border: none; border-radius: 50%; background: #fff; box-shadow: 0 1rem 0 #F48FB1, 0 1.6rem 3rem rgba(0,0,0,.2); padding: 3rem; }
-  #cgAgain[hidden] { display: none; }
-  #cgAgain svg { width: 100%; height: 100%; }
+  #cgame .cg-pick { position: absolute; z-index: 2; left: 0; right: 0; top: 12%; bottom: 14%; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 3vw; padding: 0 10%; }
+  #cgame .cg-pick[hidden] { display: none; }
+  #cgame .cg-pick button { width: min(15vw, 30vh); aspect-ratio: 1 / 1; border: none; border-radius: 50%; background: #fff; box-shadow: 0 1rem 0 #F48FB1, 0 1.6rem 3rem rgba(0,0,0,.18); padding: 2.5%; touch-action: none; }
+  #cgame .cg-pick button svg { width: 100%; height: 100%; display: block; }
+  #cgame .cg-pick button.bump { animation: bounce .4s; }
+  #cgame .cg-b.sq { aspect-ratio: 1 / 1; height: 56%; max-width: 22vw; }
+  #cgame .cg-row.sizes .cg-b { height: calc(80% * var(--z, 1)); }
+  #cgame .cg-row.sizes .cg-b.sq { height: calc(62% * var(--z, 1)); max-width: none; }
   #cgame #lulu { left: 2%; bottom: 2%; width: 18%; max-width: 19rem; transform: none; }
   @keyframes cgBob { from { transform: translateY(-2%); } to { transform: translateY(3%); } }
   @keyframes cgWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
   @keyframes cgPop { to { transform: scale(1.5); opacity: 0; } }
-  @media (orientation: portrait) { #cgame .cg-row { flex-wrap: wrap; padding: 0 8%; top: 14%; bottom: 18%; align-content: center; } #cgame .cg-b { height: 44%; max-width: 40vw; } }
+  @media (orientation: portrait) { #cgame .cg-row { flex-wrap: wrap; padding: 0 8%; top: 14%; bottom: 18%; align-content: center; } #cgame .cg-b { height: 44%; max-width: 40vw; } #cgame .cg-b.sq { height: 32%; max-width: 40vw; } #cgame .cg-row.sizes .cg-b { height: calc(46% * var(--z, 1)); } #cgame .cg-row.sizes .cg-b.sq { height: calc(36% * var(--z, 1)); } #cgame .cg-pick { gap: 7vw; padding: 0 8%; } #cgame .cg-pick button { width: min(36vw, 22vh); } }
   @media (prefers-reduced-motion: reduce) { #cgame .cg-b { animation: none; } }
   #works, #workView { position: fixed; inset: 0; z-index: 57; background: rgba(60,20,40,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
   #works[hidden], #workView[hidden] { display: none; }
   #works .card { background: #FFF8E7; border-radius: 26px; padding: 14px 16px 16px; width: min(980px, 96vw); max-height: 94vh; overflow: auto; direction: rtl; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.3); font-family: "Segoe UI", Tahoma, sans-serif; color: #5D4037; }
   #works h3 { margin: 0 0 10px; font-size: 28px; }
   #works .count { font-size: 18px; color: #8D6E63; }
-  #works .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; direction: ltr; }
+  #works .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; direction: rtl; }
   #works .wgrid button { position: relative; padding: 6px; border: none; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #E2B970; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
   #works .wgrid img { max-width: 100%; max-height: 100%; border-radius: 10px; display: block; }
   #works .wgrid button.photo { background: #FFF3F8; box-shadow: 0 4px 0 #F48FB1; }
   #works .wempty { font-size: 64px; padding: 30px 0; }
+  #works .wmonth { grid-column: 1 / -1; direction: rtl; text-align: right; margin: 8px 4px 0; font-size: 20px; font-weight: 800; color: #8D6E63; }
+  #works .wgrid .day { position: absolute; right: 8px; bottom: 6px; min-width: 26px; padding: 1px 6px; border-radius: 10px; background: rgba(255,255,255,.88); font: 700 14px/20px "Segoe UI", Tahoma, sans-serif; color: #6D4C41; }
+  #workView .wdate { font: 700 18px "Segoe UI", Tahoma, sans-serif; color: #8D6E63; direction: rtl; margin-top: -4px; }
   #works .close { margin-top: 14px; width: 120px; height: 64px; border: none; border-radius: 20px; background: #66BB6A; box-shadow: 0 4px 0 #388E3C; padding: 8px; }
   #works .close svg { width: 100%; height: 100%; }
   #workView .card { background: #fff; border-radius: 24px; padding: 14px; max-width: 96vw; max-height: 96vh; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
@@ -185,6 +197,7 @@
   #workView .row { display: flex; gap: 16px; }
   #workView .row button { width: 110px; height: 64px; border: none; border-radius: 20px; padding: 8px; background: #66BB6A; box-shadow: 0 4px 0 #388E3C; }
   #workView #workShare { background: #FFE0B2; box-shadow: 0 4px 0 #E2B970; }
+  #workView #workShare.open { background: #FFCC80; animation: hint 1.3s ease-in-out infinite; }
   #workView .row button svg { width: 100%; height: 100%; }
   #album { position: fixed; inset: 0; z-index: 56; background: rgba(60,20,40,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
   #album[hidden] { display: none; }
@@ -200,8 +213,8 @@
   #album .slot.wig { animation: bounce .4s; }
   #album .close { margin-top: 14px; width: 120px; height: 64px; border: none; border-radius: 20px; background: #66BB6A; box-shadow: 0 4px 0 #388E3C; padding: 8px; }
   #album .close svg { width: 100%; height: 100%; }
-  @media (orientation: portrait) { #album .book { grid-template-columns: minmax(0, 1fr); } #albumBtn { right: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + .8rem); } }
-  @media (orientation: portrait) { #worksBtn { right: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + 10.2rem); } #gameBtn { right: auto; left: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + .8rem); } }
+  @media (orientation: portrait) { #album .book { grid-template-columns: minmax(0, 1fr); } #albumBtn { right: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + 2.2rem); } }
+  @media (orientation: portrait) { #worksBtn { right: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + 11.6rem); } #gameBtn { right: auto; left: 1.4rem; bottom: auto; top: calc(var(--gt, 60%) + 2.2rem); } }
   .stk-fly { position: fixed; z-index: 75; pointer-events: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 52%, rgba(255,255,255,.6) 60%, rgba(255,255,255,0) 72%); font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
   #bed { position: fixed; inset: 0; z-index: 58; background: #141B45; touch-action: none; }
   #bed[hidden] { display: none; }
@@ -218,6 +231,7 @@
   #parents .seg { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   #parents .seg button { min-width: 92px; height: 48px; padding: 0 12px; border: none; border-radius: 14px; background: #FFF6E5; box-shadow: 0 4px 0 #E2B970; font: 700 17px -apple-system, "Segoe UI", Tahoma, sans-serif; color: #5D4037; }
   #parents .seg button.on { background: #FFB74D; box-shadow: 0 4px 0 #C66900; color: #fff; }
+  #parents .seg button:disabled { opacity: .45; }
   #cust { position: fixed; inset: 0; z-index: 55; background: rgba(90,20,50,.35); display: flex; align-items: flex-end; justify-content: center; padding: 0 12px calc(18px + env(safe-area-inset-bottom, 0px)); }
   #cust[hidden] { display: none; }
   #cust .card { background: #fff; border-radius: 28px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.3); max-width: 96vw; }
@@ -470,6 +484,7 @@
   <div class="psec"><div class="plab">🏮 زينة المناسبات</div><div class="seg" id="decoSeg"><button data-v="auto">تلقائي</button><button data-v="ramadan">رمضان</button><button data-v="eid">العيد</button><button data-v="off">بدون</button></div></div>
   <div class="psec"><div class="plab">💡 تلميحات لولو</div><div class="seg" id="hintSeg"><button data-v="1">تشغيل</button><button data-v="0">إيقاف</button></div></div>
   <div class="psec"><div class="plab">💾 نسخة احتياطية</div><div class="seg"><button id="bkExport">تصدير</button><button id="bkImport">استيراد</button></div><div class="bkmsg" id="bkMsg"></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <div class="psec"><div class="plab">🎙️ حكاية النوم بصوتكم</div><div class="seg"><button id="bvRec">تسجيل</button><button id="bvPlay">سماع</button><button id="bvDel">حذف</button></div><div class="bkmsg" id="bvMsg"></div></div>
   <p class="note">هذا الركن للكبار ويفتح برقم سري. إيقاف التلميحات يخلي لولو ما تتكلم من نفسها إلا في رحلة «يلا نتجهز»، وتساعد إذا لمستها قمر. النسخة الاحتياطية تحفظ تقدم قمر كله في ملف ترجعه متى ما بغيت.</p>
   <p class="note credits">بعض المؤثرات الصوتية من Tux Paint ومن freedesktop sound theme.</p>
   <button id="parentsOk">تمام</button>
@@ -483,7 +498,7 @@
   <div class="cg-sky" aria-hidden="true"><i class="c1"></i><i class="c2"></i></div>
   <button id="cgHome" class="btn home-btn" data-ico="home" title="البيت"></button>
   <div class="cg-row"></div>
-  <button id="cgAgain" data-ico="play" data-say="مرة ثانية" title="مرة ثانية" hidden></button>
+  <div class="cg-pick" hidden><button data-g="colors" data-say="الألوان"></button><button data-g="shapes" data-say="الأشكال"></button><button data-g="animals" data-say="الحيوانات"></button><button data-g="sizes" data-say="كبير وصغير"></button></div>
 </div>
 <div id="works" hidden><div class="card">
   <h3>🖼️ ذكرياتي <span class="count"></span></h3>
@@ -491,7 +506,7 @@
   <div class="wempty" hidden>🖍️ 📷</div>
   <button class="close" data-ico="yes"></button>
 </div></div>
-<div id="workView" hidden><div class="card"><img alt=""><div class="row"><button id="workShare" data-ico="save" title="حفظ"></button><button id="workClose" data-ico="yes" title="تمام"></button></div></div></div>
+<div id="workView" hidden><div class="card"><img alt=""><div class="wdate"></div><div class="row"><button id="workShare" data-ico="save" title="حفظ"></button><button id="workClose" data-ico="yes" title="تمام"></button></div></div></div>
 <div id="bed" hidden><canvas id="bedCv"></canvas><button id="bedLock" data-ico="lock" title="للكبار"></button></div>
 <div id="cust" hidden><div class="card"><div class="row" id="custRow"></div></div></div>
 <div id="crop" hidden><div class="card">

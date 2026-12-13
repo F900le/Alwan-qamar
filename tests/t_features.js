@@ -41,17 +41,19 @@ const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1243/chrome-linu
   await p.waitForTimeout(6500);
   R.stickers = await p.evaluate(() => ({ found: Object.keys(STK.found).join(','), have: STK.have.length }));
   // 9. the colour game: 5 rounds, two misses make the answer glow
-  await p.locator('#gameBtn').dispatchEvent('pointerdown'); await p.waitForTimeout(3000);
-  R.game = { open: await p.evaluate(() => !document.getElementById('cgame').hidden), balloons: await p.evaluate(() => cgRow.children.length) };
-  const wrong = await p.evaluate(() => [...cgRow.querySelectorAll('.cg-b')].findIndex(x => x.dataset.c !== CG.target.c));
+  await p.locator('#gameBtn').dispatchEvent('pointerdown'); await p.waitForTimeout(700);
+  R.game = { open: await p.evaluate(() => !document.getElementById('cgame').hidden), pick: await p.evaluate(() => !cgPick.hidden && cgPick.querySelectorAll('button svg').length) };
+  await p.locator('#cgame .cg-pick button[data-g="colors"]').dispatchEvent('pointerdown'); await p.waitForTimeout(1800);
+  R.game.balloons = await p.evaluate(() => cgRow.children.length);
+  const wrong = await p.evaluate(() => [...cgRow.querySelectorAll('.cg-b')].findIndex(x => x.dataset.k !== CG.target.key));
   for (let k = 0; k < 2; k++) { await p.locator('#cgame .cg-b').nth(wrong).dispatchEvent('pointerdown'); await p.waitForTimeout(400); }
-  R.game.glow = await p.evaluate(() => [...cgRow.querySelectorAll('.cg-b.glow')].every(x => x.dataset.c === CG.target.c) && cgRow.querySelectorAll('.glow').length === 1);
+  R.game.glow = await p.evaluate(() => [...cgRow.querySelectorAll('.cg-b.glow')].every(x => x.dataset.k === CG.target.key) && cgRow.querySelectorAll('.glow').length === 1);
   for (let round = 0; round < 5; round++) {
-    const ok = await p.evaluate(() => [...cgRow.querySelectorAll('.cg-b')].findIndex(x => x.dataset.c === CG.target.c && !x.classList.contains('popped')));
-    await p.locator('#cgame .cg-b').nth(ok).dispatchEvent('pointerdown'); await p.waitForTimeout(2600);
+    const ok = await p.evaluate(() => [...cgRow.querySelectorAll('.cg-b')].findIndex(x => x.dataset.k === CG.target.key && !x.classList.contains('popped')));
+    await p.locator('#cgame .cg-b').nth(ok).dispatchEvent('pointerdown'); await p.waitForTimeout(300); await p.waitForFunction(() => !CG || !CG.busy, null, { timeout: 9000 }); await p.waitForTimeout(200);
   }
-  await p.waitForTimeout(4200);
-  R.game.win = await p.evaluate(() => ({ again: !document.getElementById('cgAgain').hidden, cheer: document.querySelector('#cheer .big').textContent }));
+  await p.waitForFunction(() => !cgPick.hidden, null, { timeout: 9000 }).catch(() => {});
+  R.game.win = await p.evaluate(() => ({ pickAgain: !cgPick.hidden, cheer: document.querySelector('#cheer .big').textContent, flies: GARDEN.flies.length }));
   await p.locator('#cgHome').dispatchEvent('pointerdown'); await p.waitForTimeout(400);
   R.game.closed = await p.evaluate(() => document.getElementById('cgame').hidden && luluEl.parentNode === homeEl.querySelector('.hero'));
   R.errs = errs;

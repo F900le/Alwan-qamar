@@ -202,7 +202,7 @@ function introFor(tab) {
 }
 function onScreen(tab) {
   luluPlace(); ghostStop(); clearTimeout(introTimer); idleNudges = 0; lastTouch = performance.now();
-  if (tab === 'home') return;
+  if (tab === 'home') { if (window.gardenStarted) setTimeout(() => gardenOnHome(), 0); return; }   // garden.js: what grew while she was away
   setTimeout(() => discover('room:' + tab), 0);   // first time in this room: a sticker (album.js runs after this file)
   if (J.on && tab === J.order[J.i]) {
     if (!J.intro[J.i]) { J.intro[J.i] = 1; saveJ(); introFor(tab); }

@@ -23,7 +23,10 @@ const URL = 'file://' + path.resolve(__dirname, '../dist/index.html');
     });
     await p.screenshot({ path: `shots/n/${k}_home.png` });
     // colour game
-    await p.evaluate(() => openColorGame()); await p.waitForTimeout(1500);
+    await p.evaluate(() => openColorGame()); await p.waitForTimeout(500);
+    await p.screenshot({ path: `shots/n/${k}_pick.png` });
+    r.pickFits = await p.evaluate(() => [...document.querySelectorAll('#cgame .cg-pick button')].every(b => { const q = b.getBoundingClientRect(); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight; }));
+    await p.evaluate(() => cgStart('colors')); await p.waitForTimeout(1500);
     r.game = await p.evaluate(() => [...document.querySelectorAll('#cgame .cg-b')].map(e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); }));
     r.gameFits = r.game.every(q => q[0] >= 0 && q[1] >= 0 && q[2] <= w && q[3] <= h);
     await p.screenshot({ path: `shots/n/${k}_game.png` });
@@ -32,6 +35,12 @@ const URL = 'file://' + path.resolve(__dirname, '../dist/index.html');
     r.game4 = await p.evaluate(() => [...document.querySelectorAll('#cgame .cg-b')].map(e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); }));
     r.game4Fits = r.game4.every(q => q[0] >= 0 && q[1] >= 0 && q[2] <= w && q[3] <= h);
     await p.screenshot({ path: `shots/n/${k}_game4.png` });
+    for (const kind of ['shapes', 'animals', 'sizes']) {
+      await p.evaluate(kind => { cgStart(kind); }, kind); await p.waitForTimeout(1300);
+      await p.evaluate(() => { CG.round = 4; cgRound(); }); await p.waitForTimeout(700);
+      r[kind] = await p.evaluate(() => [...document.querySelectorAll('#cgame .cg-b')].every(e => { const q = e.getBoundingClientRect(); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight && q.width > 30; }));
+      await p.screenshot({ path: `shots/n/${k}_${kind}.png` });
+    }
     await p.evaluate(() => closeColorGame(true)); await p.waitForTimeout(300);
     // «ذكرياتي» with a few tiles
     await p.evaluate(async () => {

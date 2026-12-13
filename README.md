@@ -4,10 +4,10 @@ A colouring and beauty-salon game for a 3-year-old. It builds into a single self
 
 - all the code and icons
 - 16 colouring pages and a blank sheet
-- 184 voice clips
+- 233 voice clips
 - 17 sound effects
 
-It runs in any modern browser, including Safari on iPadOS 15.5, and needs no server or install. Opened from its web address it can also be added to the home screen as an app that works offline (see *Install as an app*).
+It runs in any modern browser, including Safari on iPadOS 15.5, and needs no server or install. What Qamar makes grows in a garden in front of her house, and her coloured animals come alive there. Opened from its web address it can also be added to the home screen as an app that works offline (see *Install as an app*).
 
 ## Quick start
 
@@ -42,9 +42,12 @@ src/icons.js           the custom SVG icon set (107)
 src/shell.js           home screen behaviour, zoom in/out of rooms, parents corner (99)
 src/customers.js       customer picker, Mum/Dad photo pick + crop (78)
 src/stage.js           the dance stage and its synthesized tune (74)
-src/album.js           sticker album, earned-sticker animation, discovery stickers (59)
-src/gallery.js         «ذكرياتي»: finished drawings and photos kept in IndexedDB (75)
-src/colorgame.js       «وين اللون الأحمر؟»: the balloon colour game (87)
+src/album.js           sticker album, earned-sticker animation, discovery stickers; none at bedtime (62)
+src/gallery.js         «ذكرياتي»: finished drawings and photos by month, small copies, saving behind the grown-ups' number (110)
+src/garden.js          the garden: flowers in her colours, butterflies, her drawings cut out and alive (232)
+src/colorgame.js       the balloons: a choice of four learning games (colours, shapes, animals, big and small) (152)
+src/greet.js           Lulu remembers: the greeting by time of day and what is really new (27)
+src/bedvoice.js        the parents' bedtime story, recorded in the parents corner, played at bedtime (69)
 src/backup.js          parents' backup export/import, and offerFile() for every file handed out (108)
 src/pwa.js             links the manifest and icons and registers sw.js on https only (16)
 src/sw.js              the offline service worker (copied to dist/ with the build id) (18)
@@ -52,9 +55,9 @@ src/manifest.webmanifest  app name, icons, full screen (copied to dist/)
 src/app-icons/         the home-screen icons, 180/192/512 px
 src/handgeom.js        precomputed hand outline geometry (1 long line)
 src/animals.json       the 16 colouring pages as shape data (a 'text' shape draws «قمر»)
-src/voices.json        184 voice clips: { "exact Arabic text": base64 MP3 }
+src/voices.json        233 voice clips: { "exact Arabic text": base64 MP3 }
 src/sfx.json           17 sound effects as base64 MP3
-src/lines.json         voice line list [text, voweled text] (155 lines)
+src/lines.json         voice line list [text, voweled text] (204 lines)
 src/elevenlabs_todo.json  stand-in sounds still to record, with descriptions
 el/                    the ElevenLabs voice pipeline (see below)
 tools/make_sfx.py      builds sfx.json (Tux Paint + freedesktop recordings + synthesized)
@@ -67,7 +70,7 @@ index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
 
 ## How the pieces fit
 
-- **One shared script, no imports.** `build.py` inlines the salon modules in this fixed order: handgeom, salon_core, girl, dress, life, scenes, house, shell, surprises, stage, occasions, customers, guide, album, gallery, colorgame, backup, pwa, bedtime. Later modules use globals from earlier ones, so the order matters. Function declarations are hoisted across modules, but a `const`/`let` of a later module doesn't exist yet while an earlier module runs; code that runs at load and needs one waits with `setTimeout(..., 0)`.
+- **One shared script, no imports.** `build.py` inlines the salon modules in this fixed order: handgeom, salon_core, girl, dress, life, scenes, house, shell, surprises, stage, occasions, customers, guide, album, gallery, garden, colorgame, backup, pwa, greet, bedvoice, bedtime. Later modules use globals from earlier ones, so the order matters. Function declarations are hoisted across modules, but a `const`/`let` of a later module doesn't exist yet while an earlier module runs; code that runs at load and needs one waits with `setTimeout(..., 0)`.
 - **Rooms are objects.** `defineRoom(id, { tools, bottom(), pick(), down/move/up(), draw(), hint(), buildSide() })` registers a room. The shell builds the tool column, the bottom tray and the side column from that object. `hint()` returns the next tool Lulu should suggest.
 - **Placeholders in `template.html`:**
 
@@ -93,7 +96,8 @@ index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
   | `STK` | stickers |
   | `BED` | bedtime |
   | `DECO` | season decoration |
-  | `CG` | the colour game round (null when closed) |
+  | `CG` | the learning-game round: `kind` (colors, shapes, animals, sizes), round, target (null between games) |
+  | `GARDEN` | flowers (colour, slot, kind), butterflies, friends (page), `seen`, `n` |
   | `HINTS` | Lulu's hints on/off |
 
   `G.hair`, `G.face` and `G.said` are accessors onto `G.people[G.cur]`, so room code always edits the current customer.
@@ -103,7 +107,9 @@ index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
 | Key | Contents |
 | --- | --- |
 | IndexedDB `kidcolor` / `pages` | one PNG per colouring page |
-| IndexedDB `kidcolor` / `works` (DB version 2) | «ذكرياتي»: `{ id, kind: 'drawing' \| 'photo', page, t, blob }`, newest 60 kept |
+| IndexedDB `kidcolor` / `pages`, keys `friend:<page>` | the cut-outs of her finished animals (PNG), for the garden |
+| IndexedDB `kidcolor` / `pages`, key `voice:bedtime` | the parents' recorded bedtime story |
+| IndexedDB `kidcolor` / `works` (DB version 2) | «ذكرياتي»: `{ id, kind: 'drawing' \| 'photo', page, t, blob, thumb }`, newest 400 kept |
 | `kidcolor-page`, `kidcolor-room`, `kidcolor-when` | last page, last room, when the game was left (reopen within 10 min returns to that room) |
 | `kidcolor-guide` | the "inside the lines" switch |
 | `qamar-salon`, `qamar-look`, `qamar-nailpng-0..4` | nails state, skin/build, each nail's drawn art |
@@ -114,10 +120,16 @@ index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
 | `qamar-stickers`, `qamar-bed`, `qamar-deco`, `qamar-mute` | album (with `found`: the discovery stickers already given), bedtime timer, season mode, mute |
 | `qamar-hints` | `'0'` when the parents turned Lulu's hints off |
 | `qamar-works-seen`, `qamar-works-mig` | newest memory already seen (the lawn frame glows otherwise); photos copied into «ذكرياتي» once |
+| `qamar-garden` | the garden (see `GARDEN`) |
+| `qamar-bedvoice` | length and date of the bedtime recording |
 
 Old saves are migrated on load. For example, a pre-customers `qamar-girl` becomes `people.girl`, and photos taken before «ذكرياتي» existed join it.
 
 **Backup.** The parents corner (behind the grown-ups' number) exports all of the above into one `qamar-backup-YYYY-MM-DD.json`: `{ app: 'alwan-qamar', v: 1, t, ls: { qamar-*/kidcolor-* keys }, pages: { name: dataURL }, works: [{ kind, page, t, blob: dataURL }] }`. Import checks the file, asks before replacing, restores and reloads. Files leave the game through `offerFile()`: the claude.ai artifact's `downloads` capability when it runs there, the share sheet on a touch screen, a plain download elsewhere. The share sheet only opens straight from a tap, so on a touch screen the export takes two taps («تصدير», then «حفظ الملف»).
+
+## The garden and the drawings that come alive
+
+Every new finished drawing plants a flower in its main colour along the front of the house (22 slots, filled from the path outwards, the oldest replaced when full); every learning game won brings a butterfly (three fly round the roof). When she finishes an animal page (or the flower or the car), `garden.js` cuts her colouring out along the black outline: a flood fill from the page edge on the line barrier, at a quarter size, gives the paper around the drawing, which becomes transparent. The cut-out flies off the page towards the house, and lives in the garden: walkers, a hopping rabbit, the turtle, the car, the duck, the fish in a bowl, her flower in the path and her butterfly round the roof. Everything in the garden is drawn inside the house picture (house units 1000 × 720), always below the rooms, so it never covers a button. What is new since the last visit grows in front of her eyes and Lulu points it out.
 
 ## Install as an app
 
