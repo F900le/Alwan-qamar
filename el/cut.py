@@ -49,8 +49,11 @@ for bi,takes in res.items():
     b=B[int(bi)]
     for i,it in enumerate(b['items']):
         durs=[c[i][1]-c[i][0] for _,c in takes]
-        j=0
-        if len(takes)>1 and durs[0]>1.7*durs[1]: j=1
+        ok=[k for k,dd in enumerate(durs) if dd>=0.25]
+        if not ok: print('BAD', bi, i, it['key'], durs); continue
+        n=max(1,len(re.sub(r'[\u064B-\u0652\s!؟?.…:،]','',it['say'])))
+        exp=0.3+0.11*n   # a usual length for this many letters
+        j=min(ok,key=lambda k:abs(durs[k]-exp))
         gid,c=takes[j]; s,e=c[i]
         fn='clips/%s%d_%02d.mp3'%(TAG,int(bi),i)
         subprocess.run(['ffmpeg','-v','error','-y','-ss','%.3f'%s,'-to','%.3f'%e,'-i','raw/%s.mp3'%gid,

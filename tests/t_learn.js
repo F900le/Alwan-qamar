@@ -94,10 +94,10 @@ async function playBody(p) {
     if (mode === 'memory') check(extra === true, 'memory: a wrong pair did not turn back');
     if (mode === 'body') check(extra === true, 'body: touching another part did not say its name');
   }
-  // the device voice says what is not recorded yet: the letters' question in full
-  await p.evaluate(() => { __tts.length = 0; }); await p.evaluate(() => cgStart('letters')); await p.waitForTimeout(1500);
-  R.letterAsk = await p.evaluate(() => __tts.find(t => /^وين حرف /.test(t)) || null);
-  check(!!R.letterAsk, 'letters: the question is not spoken by the device voice');
+  // the letters' question: Lulu's recorded pieces when they exist, else the device voice, never silence
+  await p.evaluate(() => { __tts.length = 0; __said.length = 0; }); await p.evaluate(() => cgStart('letters')); await p.waitForTimeout(1500);
+  R.letterAsk = await p.evaluate(() => { const t = __said.find(x => /^وين حرف /.test(x)); if (!t) return null; const l = CG.R.ask; return l.parts.every(k => VOICE_CLIPS[k]) ? 'recorded' : __tts.includes(t) ? 'device' : 'silent'; });
+  check(R.letterAsk === 'recorded' || R.letterAsk === 'device', 'letters: the question is not spoken (' + R.letterAsk + ')');
   await p.evaluate(() => closeColorGame(true));
   // growing: a clean game moves up and says so next time; a reload keeps it
   R.grow = await p.evaluate(async () => {

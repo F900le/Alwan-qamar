@@ -4,7 +4,7 @@ A colouring and beauty-salon game for a 3-year-old. It builds into a single self
 
 - all the code and icons
 - 16 colouring pages and a blank sheet
-- 233 voice clips
+- 350 voice clips
 - 17 sound effects
 
 It runs in any modern browser, including Safari on iPadOS 15.5, and needs no server or install. What Qamar makes grows in a garden in front of her house, and her coloured animals come alive there. Opened from its web address it can also be added to the home screen as an app that works offline (see *Install as an app*).
@@ -60,9 +60,9 @@ src/app-icons/         the home-screen icons, 180/192/512 px
 src/fonts/             the license of the home's lettering (the font itself is embedded in template.html)
 src/handgeom.js        precomputed hand outline geometry (1 long line)
 src/animals.json       the 16 colouring pages as shape data (a 'text' shape draws «قمر»)
-src/voices.json        233 voice clips: { "exact Arabic text": base64 MP3 }
+src/voices.json        350 voice clips: { "exact Arabic text": base64 MP3 }
 src/sfx.json           17 sound effects as base64 MP3
-src/lines.json         voice line list [text, voweled text] (321 lines; 117 still to record in Lulu's voice)
+src/lines.json         voice line list [text, voweled text] (321 lines, all recorded)
 src/elevenlabs_todo.json  stand-in sounds still to record, with descriptions
 el/                    the ElevenLabs voice pipeline (see below)
 tools/make_sfx.py      builds sfx.json (Tux Paint + freedesktop recordings + synthesized)
@@ -143,7 +143,7 @@ The balloons on the lawn open 15 games, each a big picture on the choice screen 
 
 - **No failing, no timer.** A wrong touch says what it touched and Lulu asks again; after two misses the right one glows. Five rounds (memory: one board), then the party and a butterfly for the garden.
 - **Growing with her.** Each game has four levels (more to choose from, look-alike colours and letters, the same colour for all shapes, longer patterns). A win with at most one miss moves it up and Lulu says «يلا نصعّبها شوي!» the next time; six misses or more move it down. The first four start at level 1 once she has played them.
-- **Speech.** A line is either one recording or `{ t, parts }`: the whole sentence, and the recorded pieces that say it («وين حرف…» + «الباء»). `cgVoice()` plays Lulu's recording when it exists and otherwise the device's Arabic voice (`ttsSay`, a female voice first when the device has one). The 117 new lines are waiting in `el/batches4.json`; once they are recorded and merged, the game uses them without any change to the code.
+- **Speech.** A line is either one recording or `{ t, parts }`: the whole sentence, and the recorded pieces that say it («وين حرف…» + «الباء»). `cgVoice()` plays Lulu's recording when it exists and otherwise the device's Arabic voice (`ttsSay`, a female voice first when the device has one). All of them are recorded now; the device voice is only a safety net for a line added later and not yet recorded.
 - **Letters and numbers** are drawn with the bold QamarDisplay subset, centred on their own ink (`GLYPH_BOX`, measured once from the font).
 
 ## The home world
@@ -168,13 +168,13 @@ On `https` (GitHub Pages) and at the top level, `pwa.js` links `manifest.webmani
     - vowel marks only where the reading is ambiguous
 2. Generate each batch with ElevenLabs:
     - model `eleven_v4`
-    - voice "Lama - Youthful" (`2RafFuS0Cw1Tg2XUL2au`)
+    - voice "Lulu - Alwan Qamar" (`zr9HBT5v3pIy4aHCTXfn`), designed for this game and kept in the ElevenLabs account (the earlier library voice "Lama" was withdrawn by its owner)
     - 2 takes per batch
 3. Save each run status JSON as `el/status*.json` and each take as `el/raw/<generation_id>.mp3`.
 4. `cd el && python3 cut.py` cuts each line at the quietest point between its word timestamps. It then normalises loudness and encodes 24 kHz mono 40 kbps MP3 into `el/clips/`.
 5. `python3 merge.py` writes the clips into `src/voices.json`. Then rebuild.
 
-The learning games' 117 lines are in `el/batches4.json` (made by `el/make_batches4.py`); the voice «Lama - Youthful» needs a paid ElevenLabs plan. New lines can be recorded on their own: put their batches in a separate file and pass it on, for example `python3 cut.py batches2.json clipmap2.json n` and `python3 merge.py clipmap2.json` (`batches2.json` holds the 21 lines added with the colour game and the new pages).
+All 350 lines were recorded again in December 2026 from `el/batches_lulu.json` (every batch file merged into nine prompts); `cut.py` keeps, for each line, the take whose length best fits its letters. New lines can be recorded on their own: put their batches in a separate file and pass it on, for example `python3 cut.py batches2.json clipmap2.json n` and `python3 merge.py clipmap2.json` (`batches2.json` holds the 21 lines added with the colour game and the new pages).
 
 ## Compatibility rules (iPad on iPadOS 15.5)
 
@@ -187,6 +187,6 @@ The learning games' 117 lines are in `el/batches4.json` (made by `el/make_batche
 
 ## Credits
 
-- Voice: "Lama - Youthful", generated with [ElevenLabs](https://elevenlabs.io).
+- Voice: "Lulu - Alwan Qamar", a voice designed for this game with [ElevenLabs](https://elevenlabs.io).
 - Home lettering: a subset of [Baloo Bhaijaan 2](https://github.com/EkType/Baloo2), copyright 2019 The Baloo 2 Project Authors, under the SIL Open Font License 1.1 (`src/fonts/OFL-Baloo-Bhaijaan-2.txt`).
 - Some sound effects come from [Tux Paint](https://tuxpaint.org) and the freedesktop sound theme, used under their own licenses. The rest are synthesized by `tools/make_sfx.py` or in the game's code.
