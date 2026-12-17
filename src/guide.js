@@ -58,7 +58,8 @@ let lastLabel = '', lastLabelAt = 0;
 function speakLabel(text) {
   if (!text) return; const now = performance.now();
   if (text === lastLabel && now - lastLabelAt < 1600) return;
-  lastLabel = text; lastLabelAt = now; sayClip(text, 1);
+  lastLabel = text; lastLabelAt = now;
+  if (VOICE_CLIPS[text]) sayClip(text, 1); else if (typeof ttsSay === 'function') ttsSay(text, 1);   // not recorded in Lulu's voice yet: the device says it
 }
 
 // ---------- Lulu ----------

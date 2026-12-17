@@ -16,7 +16,7 @@ It runs in any modern browser, including Safari on iPadOS 15.5, and needs no ser
 | Play | Online at https://f900le.github.io/Alwan-qamar/ , or open `dist/index.html` in a browser. |
 | Install | On the iPad: open https://f900le.github.io/Alwan-qamar/dist/ in Safari, then Share → Add to Home Screen. |
 | Build | Run `python3 build.py`, which writes `dist/index.html`, `dist/sw.js`, `dist/manifest.webmanifest` and the app icons. |
-| Test | Run `npm install`, then `node tests/t_regress.js` (or any `tests/t_*.js`). `t_homec.js` checks the home world on six screen shapes and exits with 1 when something fails. `t_p3d.js` needs a face photo at `shots/test_face.jpg`. Tests need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path. `t_pwa.js` and `t_backup_touch.js` need the game on a web address: run `python3 -m http.server 8765` inside `dist/` first, and give `t_backup_touch.js` `URL=http://localhost:8765/index.html`. |
+| Test | Run `npm install`, then `node tests/t_regress.js` (or any `tests/t_*.js`). `t_homec.js` checks the home world and `t_learn.js` plays every learning game to the end; both check six screen shapes and exit with 1 when something fails. `t_p3d.js` needs a face photo at `shots/test_face.jpg`. Tests need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path. `t_pwa.js` and `t_backup_touch.js` need the game on a web address: run `python3 -m http.server 8765` inside `dist/` first, and give `t_backup_touch.js` `URL=http://localhost:8765/index.html`. |
 
 `build.py` does two checks when it builds:
 
@@ -27,7 +27,7 @@ It runs in any modern browser, including Safari on iPadOS 15.5, and needs no ser
 
 ```
 build.py               concatenates everything into dist/index.html, writes the app files (32 lines)
-src/template.html      page markup + CSS + the colouring room + shared engine (1474)
+src/template.html      page markup + CSS + the colouring room + shared engine (1510)
 src/salon_core.js      room framework (defineRoom), the hand, nails, nail art (849)
 src/dress.js           full-body figure, wardrobe, clothes room, photo room (595)
 src/girl.js            customers model, face/hair drawing, hair room, makeup room (545)
@@ -46,7 +46,10 @@ src/stage.js           the dance stage and its synthesized tune (74)
 src/album.js           sticker album, earned-sticker animation, discovery stickers; none at bedtime (62)
 src/gallery.js         «ذكرياتي»: finished drawings and photos by month, small copies, the newest on the easel, saving behind the grown-ups' number (118)
 src/garden.js          the garden: flowers in her colours, butterflies, her drawings cut out and alive (229)
-src/colorgame.js       the balloons: a choice of four learning games (colours, shapes, animals, big and small) (152)
+src/colorgame.js       the balloons: the choice of 15 learning games, the «find it» rounds, levels, speech fallback (334)
+src/learn_art.js       the learning games' drawings: 21 pictures for letters and foods, four faces (87)
+src/learn_games.js     numbers, letters, shadows, what comes next, which one is different, what it eats, who says it, faces (176)
+src/learn_modes.js     the games played their own way: writing with a finger, memory cards, the girl's face and hands (205)
 src/greet.js           Lulu remembers: the greeting by time of day and what is really new (27)
 src/bedvoice.js        the parents' bedtime story, recorded in the parents corner, played at bedtime (69)
 src/backup.js          parents' backup export/import, and offerFile() for every file handed out (108)
@@ -59,7 +62,7 @@ src/handgeom.js        precomputed hand outline geometry (1 long line)
 src/animals.json       the 16 colouring pages as shape data (a 'text' shape draws «قمر»)
 src/voices.json        233 voice clips: { "exact Arabic text": base64 MP3 }
 src/sfx.json           17 sound effects as base64 MP3
-src/lines.json         voice line list [text, voweled text] (204 lines)
+src/lines.json         voice line list [text, voweled text] (321 lines; 117 still to record in Lulu's voice)
 src/elevenlabs_todo.json  stand-in sounds still to record, with descriptions
 el/                    the ElevenLabs voice pipeline (see below)
 tools/make_sfx.py      builds sfx.json (Tux Paint + freedesktop recordings + synthesized)
@@ -72,7 +75,7 @@ index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
 
 ## How the pieces fit
 
-- **One shared script, no imports.** `build.py` inlines the salon modules in this fixed order: handgeom, salon_core, girl, dress, life, scenes, world, house, shell, surprises, stage, occasions, customers, guide, album, gallery, garden, colorgame, backup, pwa, greet, bedvoice, bedtime. Later modules use globals from earlier ones, so the order matters. Function declarations are hoisted across modules, but a `const`/`let` of a later module doesn't exist yet while an earlier module runs; code that runs at load and needs one waits with `setTimeout(..., 0)`.
+- **One shared script, no imports.** `build.py` inlines the salon modules in this fixed order: handgeom, salon_core, girl, dress, life, scenes, world, house, shell, surprises, stage, occasions, customers, guide, album, gallery, garden, learn_art, learn_games, colorgame, learn_modes, backup, pwa, greet, bedvoice, bedtime. Later modules use globals from earlier ones, so the order matters. Function declarations are hoisted across modules, but a `const`/`let` of a later module doesn't exist yet while an earlier module runs; code that runs at load and needs one waits with `setTimeout(..., 0)`.
 - **Rooms are objects.** `defineRoom(id, { tools, bottom(), pick(), down/move/up(), draw(), hint(), buildSide() })` registers a room. The shell builds the tool column, the bottom tray and the side column from that object. `hint()` returns the next tool Lulu should suggest.
 - **Placeholders in `template.html`:**
 
@@ -123,6 +126,7 @@ index.html, .nojekyll  GitHub Pages: the site root forwards to dist/
 | `qamar-hints` | `'0'` when the parents turned Lulu's hints off |
 | `qamar-works-seen`, `qamar-works-mig` | newest memory already seen (the lawn frame glows otherwise); photos copied into «ذكرياتي» once |
 | `qamar-garden` | the garden (see `GARDEN`) |
+| `qamar-learn` | how far each learning game has grown with her: `{ game: { lv: 0–3, n: games won, up: 1 when it just grew } }` |
 | `qamar-bedvoice` | length and date of the bedtime recording |
 
 Old saves are migrated on load. For example, a pre-customers `qamar-girl` becomes `people.girl`, and photos taken before «ذكرياتي» existed join it.
@@ -132,6 +136,15 @@ Old saves are migrated on load. For example, a pre-customers `qamar-girl` become
 ## The garden and the drawings that come alive
 
 Every new finished drawing plants a flower in its main colour along the front of the house (22 slots, filled from the path outwards, the oldest replaced when full); every learning game won brings a butterfly (three fly round the roof). When she finishes an animal page (or the flower or the car), `garden.js` cuts her colouring out along the black outline: a flood fill from the page edge on the line barrier, at a quarter size, gives the paper around the drawing, which becomes transparent. The cut-out flies off the page towards the house, and lives in the garden: walkers, a hopping rabbit, the turtle, the car, the duck, the fish in a bowl, her flower in the path and her butterfly round the roof. Everything in the garden is drawn inside the house picture (house units 1000 × 720), always below the rooms, so it never covers a button. What is new since the last visit grows in front of her eyes and Lulu points it out.
+
+## The learning games
+
+The balloons on the lawn open 15 games, each a big picture on the choice screen that says its name: colours, shapes, animals, big and small, numbers (١ to ١٠, finding the number and counting things by touching each one), the 28 Arabic letters (each found letter shows its picture and word, «القاف… قمر!»), نكتب (a big dotted letter or number to colour in with a finger), memory cards, shadows, the girl's eyes, nose, mouth, hair, cheeks, hands and feet, what comes next, which one is different, what each animal eats, who says «مياو», and faces.
+
+- **No failing, no timer.** A wrong touch says what it touched and Lulu asks again; after two misses the right one glows. Five rounds (memory: one board), then the party and a butterfly for the garden.
+- **Growing with her.** Each game has four levels (more to choose from, look-alike colours and letters, the same colour for all shapes, longer patterns). A win with at most one miss moves it up and Lulu says «يلا نصعّبها شوي!» the next time; six misses or more move it down. The first four start at level 1 once she has played them.
+- **Speech.** A line is either one recording or `{ t, parts }`: the whole sentence, and the recorded pieces that say it («وين حرف…» + «الباء»). `cgVoice()` plays Lulu's recording when it exists and otherwise the device's Arabic voice (`ttsSay`, a female voice first when the device has one). The 117 new lines are waiting in `el/batches4.json`; once they are recorded and merged, the game uses them without any change to the code.
+- **Letters and numbers** are drawn with the bold QamarDisplay subset, centred on their own ink (`GLYPH_BOX`, measured once from the font).
 
 ## The home world
 
@@ -161,7 +174,7 @@ On `https` (GitHub Pages) and at the top level, `pwa.js` links `manifest.webmani
 4. `cd el && python3 cut.py` cuts each line at the quietest point between its word timestamps. It then normalises loudness and encodes 24 kHz mono 40 kbps MP3 into `el/clips/`.
 5. `python3 merge.py` writes the clips into `src/voices.json`. Then rebuild.
 
-New lines can be recorded on their own: put their batches in a separate file and pass it on, for example `python3 cut.py batches2.json clipmap2.json n` and `python3 merge.py clipmap2.json` (`batches2.json` holds the 21 lines added with the colour game and the new pages).
+The learning games' 117 lines are in `el/batches4.json` (made by `el/make_batches4.py`); the voice «Lama - Youthful» needs a paid ElevenLabs plan. New lines can be recorded on their own: put their batches in a separate file and pass it on, for example `python3 cut.py batches2.json clipmap2.json n` and `python3 merge.py clipmap2.json` (`batches2.json` holds the 21 lines added with the colour game and the new pages).
 
 ## Compatibility rules (iPad on iPadOS 15.5)
 

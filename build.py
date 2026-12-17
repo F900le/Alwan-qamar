@@ -4,7 +4,7 @@ import json, os, re, sys
 D = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(D, 'src')
 rd = lambda f: open(os.path.join(S, f), encoding='utf-8').read()
 js = lambda f: json.load(open(os.path.join(S, f), encoding='utf-8'))
-SALON = ['handgeom.js', 'salon_core.js', 'girl.js', 'dress.js', 'life.js', 'scenes.js', 'world.js', 'house.js', 'shell.js', 'surprises.js', 'stage.js', 'occasions.js', 'customers.js', 'guide.js', 'album.js', 'gallery.js', 'garden.js', 'colorgame.js', 'backup.js', 'pwa.js', 'greet.js', 'bedvoice.js', 'bedtime.js']
+SALON = ['handgeom.js', 'salon_core.js', 'girl.js', 'dress.js', 'life.js', 'scenes.js', 'world.js', 'house.js', 'shell.js', 'surprises.js', 'stage.js', 'occasions.js', 'customers.js', 'guide.js', 'album.js', 'gallery.js', 'garden.js', 'learn_art.js', 'learn_games.js', 'colorgame.js', 'learn_modes.js', 'backup.js', 'pwa.js', 'greet.js', 'bedvoice.js', 'bedtime.js']
 t = rd('template.html')
 t = t.replace('/*__ICONS__*/', rd('icons.js'), 1)
 t = t.replace('__ANIMALS__', json.dumps(js('animals.json'), ensure_ascii=False, separators=(',', ':')), 1)
