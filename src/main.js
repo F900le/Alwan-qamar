@@ -2,7 +2,7 @@ import { inflateSync } from 'fflate'; import { setModels, geoms } from './models
 const D = window.__Q; const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function boot() {
   const Q = new URLSearchParams(location.search), test = Q.has('test'); if (test) E.manual = true;
-  const u = inflateSync(b64(D.models)); setModels(D.head, u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength)); setSounds(D.voice, D.sfx, D.music, D.lines); setLoops(D.loops); loadSave(); A.music = !!SAVE.music;
+  const u = inflateSync(b64(D.models)); setModels(D.head, u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength)); setSounds(D.voice, D.sfx, D.music, D.lines, D.mute); setLoops(D.loops, D.sloops); loadSave(); A.music = !!SAVE.music;
   try { await Promise.race([document.fonts.load('800 60px QFont', 'قمر'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
   const cv = document.getElementById('c'); initEngine(cv, test ? { dpr: +Q.get('dpr') || 1, shadows: Q.get('sh') !== '0', sm: 1024, keep: true } : { keep: false });
   loops.push(updateAudio, bedClock); setWorldMaker(o => new World(SAVE.at || 0, o && o.back)); const w = new World(0); cur.id = 'world'; document.body.dataset.at = 'world'; setScene(w); tick(.001, !test || Q.get('draw') !== '0'); E.onLift = () => unlock();
