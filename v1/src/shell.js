@@ -81,6 +81,8 @@ homeEl.addEventListener('pointerdown', e => homeLookAt(e.clientX, e.clientY), { 
 const parentsEl = document.getElementById('parents');
 document.getElementById('parentsBtn').onpointerdown = e => { e.preventDefault(); openGate(() => { parentsEl.hidden = false; pop(500); }); };   // grown-ups only
 document.getElementById('parentsOk').onclick = () => { parentsEl.hidden = true; pop(700); };
+// this first version lives in v1/ under the new game: the way back (a home-screen app has no back button)
+if (/\/v1\//.test(location.pathname)) { document.getElementById('newSec').hidden = false; document.getElementById('toNew').onclick = () => { if (window.parent !== window) window.parent.postMessage('qamar:new', '*'); else location.href = '../'; }; }
 parentsEl.addEventListener('pointerdown', e => { if (e.target === parentsEl) parentsEl.hidden = true; });
 // the little question before anything is wiped: big ✓ / ✗ (closes itself after a while)
 const askEl = document.getElementById('ask'); let askYes = null, askNo = null, askTimer = 0;

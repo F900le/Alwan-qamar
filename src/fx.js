@@ -2,12 +2,13 @@
 import * as THREE from 'three'; import { geo } from './models.js'; import { toy, LIGHT } from './toy.js'; import { rnd, pick } from './engine.js';
 const COL = ['#FF6B8E', '#FFC93C', '#5CC8FF', '#7ED67A', '#B48CFF', '#FF9F5A'], c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
 const flatCol = g => { const n = g.attributes.position.count, a = new Uint8Array(n * 4).fill(255); g.setAttribute('col', new THREE.BufferAttribute(a, 4, true)); return g; };
+let SH = null; const shared = () => SH = SH || { sph: flatCol(new THREE.IcosahedronGeometry(.5, 2)), box: flatCol(new THREE.BoxGeometry(1, .62, .06)), quad: new THREE.PlaneGeometry(1, 1) }; // one set for the whole visit
 export class Fx {
   constructor(scene, n = 1) {
     this.k = {}; const mk = (k, g, mat, max) => { const M = new THREE.InstancedMesh(g, mat, max); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled = false; M.count = 0; M.setColorAt(0, c.set('#fff')); M.instanceColor.setUsage(THREE.DynamicDrawUsage); M.renderOrder = 3; scene.add(M); this.k[k] = { M, L: [], max }; };
-    const sph = flatCol(new THREE.IcosahedronGeometry(.5, 2));
-    mk('conf', flatCol(new THREE.BoxGeometry(1, .62, .06)), toy({ gloss: .1, glow: '#222222' }), Math.round(150 * n)); mk('star', geo('starlet'), toy({ glow: '#332a10' }), Math.round(80 * n)); mk('heart', geo('heartlet'), toy({ glow: '#331018' }), Math.round(50 * n)); mk('drop', sph, toy({ gloss: .9, op: .82, glow: '#0a2030', depthWrite: false }), Math.round(130 * n)); mk('puff', sph, toy({ gloss: 0, op: .9, glow: '#333333' }), Math.round(70 * n));
-    mk('bub', sph, bubbleMat(), Math.round(110 * n)); mk('glint', new THREE.PlaneGeometry(1, 1), glintMat(), Math.round(110 * n));
+    const { sph, box, quad } = shared();
+    mk('conf', box, toy({ gloss: .1, glow: '#222222' }), Math.round(150 * n)); mk('star', geo('starlet'), toy({ glow: '#332a10' }), Math.round(80 * n)); mk('heart', geo('heartlet'), toy({ glow: '#331018' }), Math.round(50 * n)); mk('drop', sph, toy({ gloss: .9, op: .82, glow: '#0a2030', depthWrite: false }), Math.round(130 * n)); mk('puff', sph, toy({ gloss: 0, op: .9, glow: '#333333' }), Math.round(70 * n));
+    mk('bub', sph, bubbleMat(), Math.round(110 * n)); mk('glint', quad, glintMat(), Math.round(110 * n));
   }
   put(k, o) { const K = this.k[k]; if (K.L.length >= K.max) K.L.shift(); const l = o.life || 1; K.L.push({ x: o.x, y: o.y, z: o.z, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g === undefined ? 6 : o.g, dr: o.drag || 0, s: o.s || .1, s1: o.s1, life: l, t: 0, rx: rnd(6), ry: rnd(6), wx: rnd(-7, 7), wy: rnd(-7, 7), c: new THREE.Color(o.c || pick(COL)), wob: o.wob || 0, fl: o.floor, face: o.face, end: o.end }); }
   burst(P, n = 26, o = {}) { for (let i = 0; i < n; i++) { const a = rnd(6.283), u = rnd(-.2, 1), v = (o.v || 4) * rnd(.5, 1.1), r = Math.sqrt(1 - u * u * .8); this.put(pick(o.k || ['conf', 'conf', 'star']), { x: P.x, y: P.y, z: P.z, vx: Math.cos(a) * r * v, vy: u * v + (o.up === undefined ? 1.6 : o.up), vz: Math.sin(a) * r * v * .7, g: o.g === undefined ? 7 : o.g, drag: 1.1, s: (o.s || .13) * rnd(.7, 1.3), life: rnd(.9, 1.7), c: o.c ? pick(o.c) : undefined, wob: 1 }); } }

@@ -1,4 +1,6 @@
-# Alwan Qamar (ألوان قمر): source
+# Alwan Qamar (ألوان قمر): the first version
+
+> This is the first version, kept as it was. The new game at the top of the repository replaced it in December 2026. It stays playable at https://f900le.github.io/Alwan-qamar/dist/v1/ and still opens what was made in it. Build it with `python3 build.py` here; the main build copies `v1/dist/index.html` to `dist/v1/`.
 
 A colouring and beauty-salon game for a 3-year-old. It builds into a single self-contained file, `dist/index.html` (about 2.4 MB), that holds:
 

@@ -46,6 +46,11 @@ loop('scrub',load(ES+'2-96904-A-27.wav',1.55),1.7,lvl=-21); loop('crayon',load(B
 n=int(.5*SR); t=np.arange(n)/SR; nz=rng.standard_normal(n); put('cloth',bandf(nz,500,3800)*np.sin(np.pi*t/.5)**1.6*(1+.4*np.sin(2*np.pi*9*t)),lvl=-24); n=int(.55*SR); t=np.arange(n)/SR; g=np.zeros(n); [g.__setitem__(slice(int(a*SR),int(a*SR)+900),g[int(a*SR):int(a*SR)+900]+np.hanning(900)*rng.uniform(.3,1)) for a in rng.uniform(0,.5,46)]; put('rustle',bandf(rng.standard_normal(n),1800,9000)*g*np.sin(np.pi*np.minimum(1,t/.55))**.6,lvl=-21)
 # ---- things that go
 put('rocket',fade(load(SF+'rocket_01.ogg'),.02,.6),lvl=-18); hn=lambda d:fade(sum(np.sign(np.sin(2*np.pi*f*np.arange(int(d*SR))/SR))*.5+np.sin(2*np.pi*f*np.arange(int(d*SR))/SR) for f in (392,494)),.004,.03); v=load(ES+'3-141240-A-44.wav',.3,2.1); put('car',seq([(0,bandf(hn(.13),0,2600)/2.4,.8),(.2,bandf(hn(.2),0,2600)/2.4,.8),(.42,v/np.abs(v).max()*np.interp(np.arange(len(v))/SR,[0,.2,1.2,1.8],[0,1,1,0]),.85)]))
-def toot(d): n=int(d*SR); t=np.arange(n)/SR; f=1-.03*np.exp(-t*18); return fade(sum(np.sin(2*np.pi*np.cumsum(q*f)/SR+i)*(1,.9,.7,.5)[i] for i,q in enumerate((523,659,784,1047)))+bandf(rng.standard_normal(n),900,3800)*.7,.03,.09)/3
-ch=lambda g:fade(bandf(rng.standard_normal(int(.13*SR)),250,3400)*np.exp(-np.arange(int(.13*SR))/SR*22),.004,.02)*g; put('train',seq([(0,toot(.28),1),(.36,toot(.55),1)]+[(1.0+i*.17-.004*i*i,ch(1),.22 if i%4 else .34) for i in range(7)]))
+def toot(p,d,seed):
+    rng=np.random.default_rng(seed); n=int(d*SR); t=np.arange(n)/SR; f=1-p['dr']*np.exp(-t*14)-p['dr']*.6*np.exp(-(d-t)*16); f=f*(1+p['vb']*np.sin(2*np.pi*6*t)); y=np.zeros(n)
+    for i,r in enumerate((1,p['r1'],p['r2'],p['r3'])):
+        ph=2*np.pi*np.cumsum(p['f']*r*f)/SR+i; y+=np.sin(ph)+p['h2']*np.sin(2*ph)+p['h3']*np.sin(3*ph)
+    y/=np.abs(y).max(); z=bandf(rng.standard_normal(n),p['nlo'],p['nhi']); z/=np.abs(z).max(); y=y*(1-p['am']*np.abs(np.interp(np.arange(n)/600,np.arange(n//600+2),rng.standard_normal(n//600+2)))*.5)+z*p['nz']*.5; return y*np.minimum(1,t/.05)*np.minimum(1,(d-t)/.1)
+def whistle(p): a=toot(p,p['d1'],1); b=toot(p,p['d2'],2); return seq([(0,a,1),(p['d1']+p['gp'],b,1)])
+ch=lambda g:fade(bandf(rng.standard_normal(int(.13*SR)),250,3400)*np.exp(-np.arange(int(.13*SR))/SR*22),.004,.02)*g; put('train',seq([(0,whistle(E['whistle']),1)]+[(1.12+i*.17-.004*i*i,ch(1),.22 if i%4 else .34) for i in range(7)]))
 json.dump(LOOPS,open(OUT+'/loops.json','w')); print(len(DONE),DONE); print(LOOPS)
