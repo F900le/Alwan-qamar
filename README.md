@@ -44,8 +44,8 @@ After a game an egg falls, three knocks open it, and the friend inside stays on 
 src/          engine (one renderer, one clock, fingers), figures, the toy shader, sound, the planet, one file for each game
 bake/         every model is a formula: signed distances → mesh, colours, two bones for each vertex → build/models.bin
               node bake/bake.mjs   (only after changing a model)
-voice/        lines.json (every sentence), the scripts that cut recordings at their silences and listen to every clip
-assets/       voice, voice_interim (stand-ins, see below), sfx, music, font
+voice/        lines.json (every sentence), the scripts that cut the recordings and listen to every clip
+assets/       voice (one clip for each line), sfx, music, font
 sound/        where the effects and the music come from; check_sfx.py asks a sound recogniser what each effect is
 app/          icon, manifest, offline worker
 tests/        below
@@ -55,7 +55,7 @@ dist/         what GitHub Pages serves
 
 ### Voice
 
-Lulu's voice is a designed ElevenLabs voice (`zr9HBT5v3pIy4aHCTXfn`, model `eleven_v4`). `voice/mklines.py` holds every line, `voice/mkbatches.py` groups the ones to record, `voice/align.py` splits a take at its silences, listens to each piece with Whisper and matches it to the script, `voice/cut2.py` cuts the best take, and `voice/check.py` listens to the finished clips once more. A line that is not recorded yet uses the nearest thing she has already said (`voice/interim.py` → `assets/voice_interim/`); the build prints how many.
+Lulu's voice is a designed ElevenLabs voice (`zr9HBT5v3pIy4aHCTXfn`, model `eleven_v4`). `voice/mklines.py` holds every line and `voice/mkbatches.py` groups the ones to record. The generator returns the time of every word with a take, and `voice/cut.py` cuts by those times, never by guessing at the silences: that is what once gave a colour another colour's name. It then listens to each piece with Whisper and keeps the best take. `voice/level.py` brings all clips to one loudness, and `voice/check.py` listens to the finished clips once more and compares each with its text.
 
 ## Tests
 
@@ -63,7 +63,7 @@ They need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path
 
 | Script | Checks |
 | --- | --- |
-| `tests/sound.mjs` | every object in every game: identified by its model, colour or glyph on the screen and compared with the line that was really played (build with `--strict --all` first) |
+| `tests/sound.mjs` | every object in every game: identified by its model, colour or glyph on the screen and compared with the line that was really played (build with `--all` first) |
 | `tests/games.mjs` | plays every game from the first touch to the end; `WH=820x1180 IDS=cake,bed` choose the screen and the games |
 | `tests/real.mjs` | a whole visit in real time with real touches: start, planet, a game, the egg, home, close and open again |
 

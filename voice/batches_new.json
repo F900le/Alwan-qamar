@@ -925,6 +925,11 @@
 "key": "W5",
 "say": "حِصان.",
 "tag": "[clearly]"
+},
+{
+"key": "L14",
+"say": "الضّاد.",
+"tag": "[clearly]"
 }
 ],
 "prompt": "[clearly] ضِفدَع.\n\n[clearly] غَيمة.\n\n[clearly] الطّاء.\n\n[clearly] الظّاء.\n\n[clearly] تِسعة.\n\n[clearly] ثَلاثة.\n\n[clearly] ظَرف.\n\n[clearly] ثَمانية.\n\n[clearly] الثّاء.\n\n[clearly] مَوزة.\n\n[clearly] ثَعلب.\n\n[clearly] حِصان."

@@ -3,7 +3,7 @@
 import numpy as np, subprocess, sys, os, json
 from beasts import *; from evolve import make
 S=sys.argv[1] if len(sys.argv)>1 else '/home/claude/v2work/fx'; H=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(H,'..','assets','sfx'); E=json.load(open(os.path.join(H,'evolved.json'))); rng=np.random.default_rng(5); LOOPS={}
-C1=S+'/cc0/80-CC0-creature-SFX/'; C2=S+'/cc0/80-CC0-creature-sfx-2/'; RP=S+'/cc0/80-CC0-RPG-SFX/'; WT=S+'/cc0/40-cc0-water-splash-slime-sfx/'; ES=S+'/esc/'; BK=S+'/cc0/bb - Books, Paper, Writing (Jan 2021)/'; SW=S+'/cc0/bb - Slide Whistle (Aug 2021)/'; SF=S+'/cc0/50-cc0-sci-fi-sfx/'
+C1=S+'/cc0/80-CC0-creature-SFX/'; C2=S+'/cc0/80-CC0-creature-sfx-2/'; RP=S+'/cc0/80-CC0-RPG-SFX/'; WT=S+'/cc0/40-cc0-water-splash-slime-sfx/'; ES=S+'/esc/'; BK=S+'/cc0/bb - Books, Paper, Writing (Jan 2021)/'; SW=S+'/cc0/bb - Slide Whistle (Aug 2021)/'; SF=S+'/cc0/50-cc0-sci-fi-sfx/'; EL=H+'/el/'
 def load(f,a=0,b=None,p=1.):
     x=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','1','-ar',str(SR),'-']),np.float32).astype(float); x=x[int(a*SR):int(b*SR) if b else None]
     if p!=1: n=int(len(x)/p); x=np.interp(np.arange(n)*p,np.arange(len(x)),x)
@@ -32,11 +32,15 @@ def row(L,gap): # sounds one after another
 bell=lambda f,d=.5,a=1:a*np.sin(2*np.pi*f*np.arange(int(d*SR))/SR)*np.exp(-np.arange(int(d*SR))/SR*7/d)
 # ---- animals: real ones first
 put('cow',fade(bandf(load(ES+'3-163727-A-3.wav',0,1.9),90),.02,.35)); b1=fade(load(ES+'4-207124-A-0.wav',2.82,3.15)); b2=fade(load(ES+'4-207124-A-0.wav',3.54,3.88)); put('dog',row([(b1,1),(b2,.9)],.12)); put('meow',fade(load(ES+'5-214759-A-5.wav',.02,.86,1.12),.01,.1)); put('sheep',fade(clean(bandf(load(ES+'1-121951-A-8.wav',.72,1.84),180)),.02,.12)); put('frog',row([(fade(clean(bandf(load(ES+'5-187201-B-4.wav',.0,.62),250)),.01,.06),1),(fade(clean(bandf(load(ES+'5-187201-B-4.wav',1.82,2.42),250)),.01,.06),.9)],.06))
-put('lion',fade(bandf(load(C2+'roar_05.ogg',0,None,1.18),70,5200),.02,.25),lvl=-18); put('dino',fade(bandf(load(C1+'grunt_01.ogg',0,None,1.12),60,4200),.02,.2),lvl=-18); put('bear',fade(bandf(load(RP+'creature_roar_02.ogg',0,None,1.1),60,3000),.02,.25),lvl=-19)
-put('duck',fade(make('duck',E['duck']))); put('horse',fade(make('horse',E['horse']),.02,.15)); put('chick',fade(make('chick',E['chick'])),lvl=-20); put('penguin',fade(make('goose',E['goose']))); put('fox',fade(make('yip',E['yip']))); put('elephant',fade(trumpet(),.02,.15)); put('monkey',fade(monkey())); put('camel',fade(camel(),.03,.2)); put('giraffe',fade(giraffe(),.03,.2)); put('rabbit',fade(rabbit()),lvl=-20)
-nh=make('horse',dict(E['horse'],f=E['horse']['f']*1.35,d=1.0)); put('unicorn',seq([(0,nh,1)]+[(.45+i*.07,bell(f,.55),.2) for i,f in enumerate([1568,1976,2349,3136,3951])]))
+put('dino',fade(bandf(load(C1+'grunt_01.ogg',0,None,1.12),60,4200),.02,.2),lvl=-18)
+put('duck',fade(make('duck',E['duck']))); put('chick',fade(make('chick',E['chick'])),lvl=-20); put('penguin',fade(make('goose',E['goose']))); put('rabbit',fade(rabbit()),lvl=-20)
+nh=fade(load(EL+'horse_1.mp3',.6,2.1,1.4),.02,.15); nh=nh/np.abs(nh).max(); put('unicorn',seq([(0,nh,1)]+[(.45+i*.07,bell(f,.55),.2) for i,f in enumerate([1568,1976,2349,3136,3951])]))
 # ---- people
-put('giggle',fade(load(ES+'4-164243-A-26.wav',.02,1.2,1.1),.01,.12)); a=load(ES+'5-221568-A-22.wav',0,2.6); put('cheer',a*np.interp(np.arange(len(a))/SR,[0,.15,1.3,2.6],[0,1,1,0]),lvl=-19); put('yawn',fade(np.interp(np.arange(int(.75*SR*1.35))/1.35,np.arange(int(.75*SR)),np.pad(load(C2+'human_06.ogg'),(0,SR))[:int(.75*SR)]),.08,.25),lvl=-23)
+put('giggle',fade(load(ES+'4-164243-A-26.wav',.02,1.2,1.1),.01,.12))
+# ---- made with ElevenLabs from a description (el/): the animals no free recording was found for, and children who cheer
+put('elephant',fade(load(EL+'elephant_0.mp3',.80,1.80),.015,.12)); put('camel',fade(bandf(load(EL+'camel_0.mp3',.90,2.58),60),.05,.12),lvl=-18); put('giraffe',fade(load(EL+'giraffe_1.mp3',.55,1.95),.04,.45),lvl=-19); put('horse',fade(load(EL+'horse_1.mp3',.52,2.05),.015,.3))
+m=EL+'monkey_1.mp3'; put('monkey',row([(fade(load(m,.23,.85),.01,.04),1),(fade(load(m,1.02,1.58),.01,.05),1.06)],.02)); put('fox',fade(load(EL+'fox_0.mp3',.92,1.95),.005,.12)); put('lion',fade(load(EL+'lion_1.mp3',1.0,2.7),.02,.15),lvl=-18); put('bear',fade(bandf(load(EL+'bear_0.mp3',.30,1.85),60,4500),.02,.15),lvl=-19)
+put('yawn',fade(load(EL+'yawn_0.mp3',1.3,2.6),.03,.2),lvl=-22); a=load(EL+'yay_0.mp3',.5,3.4); put('cheer',a*np.interp(np.arange(len(a))/SR,[0,.06,1.6,2.9],[0,1,1,0]),lvl=-19)
 # ---- eating
 put('crunch',row([(fade(load(C1+'eat_03.ogg')),.9),(fade(load(C1+'eat_04.ogg',0,.3)),.8)],.02),lvl=-19); put('tummy',fade(bandf(load(C1+'burble_01.ogg'),0,1800),.03,.2),lvl=-19)
 # ---- water

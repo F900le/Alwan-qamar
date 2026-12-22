@@ -1,6 +1,6 @@
 import json
 L=json.load(open('lines.json'))
-RE={'W14':'ضِفدَع','W18':'غَيمة','L15':'الطّاء','L16':'الظّاء','n9':'تِسعة','n3':'ثَلاثة','W16':'ظَرف','n8':'ثَمانية','L3':'الثّاء','W23':'مَوزة','W3':'ثَعلب','W5':'حِصان'}
+RE={'W14':'ضِفدَع','W18':'غَيمة','L15':'الطّاء','L16':'الظّاء','n9':'تِسعة','n3':'ثَلاثة','W16':'ظَرف','n8':'ثَمانية','L3':'الثّاء','W23':'مَوزة','W3':'ثَعلب','W5':'حِصان','L14':'الضّاد'}
 new=[{'key':k,'say':v['say'],'tag':v['tag']} for k,v in L.items() if 'say' in v]
 # short lines and long lines mixed, so that neighbours never sound alike
 new.sort(key=lambda z:(z['tag'],len(z['say']))); by={}
