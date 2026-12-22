@@ -1,0 +1,13 @@
+{
+  "name": "alwan-qamar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ألوان قمر: a single-file colouring and beauty-salon game for a 3-year-old",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/t_regress.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.1"
+  }
+}

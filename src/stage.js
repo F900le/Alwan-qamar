@@ -1,74 +1,60 @@
-
-// ===================================================================
-//  stage.js — the little show after the photo: a stage with curtains and lights, music, and
-//  every tap makes the girl dance a new move
-// ===================================================================
-let stageMusic = null, stageMoveI = 0;
-const STAGE_MOVES = ['sway', 'twirl', 'armsup', 'hop', 'wave', 'twirl', 'sway', 'armsup'];
-function stageStart() {
-  LIFE.groove = true; stageMoveI = 0; if (stageMusic) stageMusic();
-  stageMusic = danceTune();
-  setTimeout(() => sayClip('يلا نرقص!', 2), 300);
-  setTimeout(() => stageMove(), 900);
-}
-function stageStop() { LIFE.groove = false; if (stageMusic) { stageMusic(); stageMusic = null; } }
-function stageMove(x, y) {
-  const m = STAGE_MOVES[stageMoveI++ % STAGE_MOVES.length];
-  if (m === 'armsup') { LIFE.armsUntil = performance.now() + 900; lifeFx('hop', 560); lifeEyes('happy', 800); lifeMouth('laugh', 800); }
-  else if (m === 'sway') { lifeFx('sway', 1000); lifeEyes('happy', 700); }
-  else if (m === 'wave') { LIFE.cool.wave = 0; lifeWave(1200); lifeMouth('laugh', 900); }
-  else lifeReact(m);
-  const t0 = performance.now(), px = x || 600, py = y || 300;
-  for (let i = 0; i < 6; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 3; sParts.push({ e: ['🎵', '🎶', '⭐', '✨', '💖'][i % 5], x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, g: .08, r: 34 + Math.random() * 14, t0, life: 1100 }); }
-  lifeKick(); redraw();
-}
-// a happy little tune (until a real recording comes), looping
-function danceTune() {
-  const a = audio(); if (!a || MUTED) return null;
-  const out = a.createGain(); out.gain.value = .9; out.connect(a.destination);
-  const beat = .3, mel = [72, 76, 79, 76, 77, 74, 72, 0, 72, 76, 79, 84, 81, 79, 77, 0, 77, 81, 79, 77, 76, 74, 72, 74, 76, 79, 77, 74, 72, 0, 72, 0], bass = [48, 55, 52, 55, 53, 57, 55, 50];
-  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  let next = a.currentTime + .1, step = 0, alive = true;
-  const note = (f, t, dur, type, vol) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .02); };
-  const hat = t => { const n = a.sampleRate * .04, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; f.type = 'highpass'; f.frequency.value = 6000; g.gain.value = .12; s.connect(f).connect(g).connect(out); s.start(t); };
-  const tick = setInterval(() => {
-    if (!alive) return;
-    while (next < a.currentTime + .4) {
-      const m = mel[step % mel.length]; if (m) { note(hz(m), next, beat * .9, 'triangle', .09); note(hz(m) * 2, next, beat * .5, 'sine', .025); }
-      if (step % 2 === 0) note(hz(bass[(step >> 2) % bass.length]), next, beat * 1.6, 'sine', .14);
-      hat(next + beat / 2); if (step % 4 === 0) hat(next);
-      next += beat; step++;
-    }
-  }, 100);
-  return () => { alive = false; clearInterval(tick); try { out.gain.setTargetAtTime(0, a.currentTime, .08); } catch {} };
-}
-// the stage, drawn on the photo room board
-const STAGE_LIGHTS = Array.from({ length: 22 }, (_, i) => ({ x: 70 + i * 50, y: 34 + (i % 2) * 10, c: ['#FFD54F', '#F06292', '#4FC3F7', '#81C784'][i % 4] }));
-function drawStage(c, t) {
-  c.fillStyle = vgrad(c, 0, 800, [[0, '#2A1650'], [1, '#4A2C82']]); c.fillRect(0, 0, 1200, 800);
-  for (let i = 0; i < 40; i++) { const x = (i * 211) % 1100 + 50, y = (i * 137) % 420 + 70; c.globalAlpha = .3 + .3 * Math.sin(t / 500 + i); c.fillStyle = '#FFF9C4'; c.beginPath(); c.arc(x, y, 2.4, 0, Math.PI * 2); c.fill(); } c.globalAlpha = 1;
-  // sweeping spotlights
-  for (const [x0, ph, col] of [[150, 0, '255,240,180'], [1050, 1.7, '255,190,230'], [600, 3.1, '190,230,255']]) {
-    const a = Math.sin(t / 900 + ph) * .35, x1 = 600 + Math.sin(t / 900 + ph) * 260;
-    const g = c.createLinearGradient(x0, 0, x1, 690); g.addColorStop(0, `rgba(${col},.42)`); g.addColorStop(1, `rgba(${col},.05)`);
-    c.fillStyle = g; c.beginPath(); c.moveTo(x0 - 18, 0); c.lineTo(x0 + 18, 0); c.lineTo(x1 + 130, 690); c.lineTo(x1 - 130, 690); c.closePath(); c.fill();
+// What every game shares: a place to stand, Lulu beside her, big things to choose from at the bottom, a hand that shows how,
+// rubbing with a finger, letters and numbers blown up like balloons, and the way out.
+import * as THREE from 'three'; import { E, Scene, V3, clamp, damp, lerp, rnd, pick, look, lightAt, camState as C, camera, rayAt, project, nearest, onPlane, pxPerUnit, shake } from './engine.js'; import { geo, has } from './models.js'; import { toy, LIGHT } from './toy.js'; import { Rig, Faced } from './rig.js'; import { Fx } from './fx.js'; import { A, say, named, tell, sfx, note, music, talking, quiet, prep, stopVoice } from './audio.js'; import { skyDome, instances } from './world.js'; import { mesh, textCanvas } from './places.js'; import { makeLulu, makeQamar } from './cast.js'; import { SAVE, save } from './save.js'; import { go } from './flow.js';
+export const COLORS = { red: '#FF4D5E', orange: '#FF963C', yellow: '#FFD02E', green: '#5CC95A', blue: '#3FA2F7', purple: '#A070F5', pink: '#FF86BC', white: '#FFFFFF', brown: '#A5673F', black: '#3A3440', sky: '#7FD6FF' };
+export const PRAISE = ['ok1', 'ok2', 'ok3', 'ok4', 'ok5', 'ok6', 'ok7', 'ok8', 'ok9']; let lp = 0; export const praise = () => { lp = (lp + 1 + Math.floor(Math.random() * (PRAISE.length - 1))) % PRAISE.length; return PRAISE[lp]; };
+export class Game extends Scene {
+  constructor(sky = 'day', mus = 'play') { super(); this.sky = skyDome(); this.add(this.sky); this.sky.set(sky, sky, 0); this.fx = this.tick(new Fx(this.s)); this.skyN = sky; this.mus = mus; this.hudL = []; this.hintAt = 6.5; this.done = false; }
+  setSky(to, d = 1.5) { const a = this.skyN; this.skyN = to; return this.tween(d, p => this.sky.set(a, to, p)); }
+  meadow(o = {}) { // a soft hill with a little wood behind it
+    const n = 48, P = [], C4 = [], I = [], rs = [0, 2, 4, 6, 8, 10, 12.5, 16, 22, 30], g1 = new THREE.Color(o.c || '#9BDB6E').convertLinearToSRGB(), g2 = new THREE.Color(o.c2 || '#86CE60').convertLinearToSRGB(); rs.forEach((r, j) => { for (let i = 0; i <= n; i++) { const a = i / n * 6.2832, x = Math.sin(a) * r, z = Math.cos(a) * r * .9, k = .5 + .5 * Math.sin(x * .8 + Math.sin(z)) * Math.sin(z * .9); P.push(x, -(r * r) * (o.bend || .0062), z); C4.push(lerp(g1.r, g2.r, k) * 255, lerp(g1.g, g2.g, k) * 255, lerp(g1.b, g2.b, k) * 255, 255); } }); for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; I.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(C4.map(v => Math.round(v))), 4, true)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, toy({ gloss: 0 })); m.receiveShadow = true; m.userData.own = 1; this.add(m); this.ground = m; const gy = (x, z) => -(x * x + z * z / .81) * (o.bend || .0062);
+    if (o.bare) return gy; const D = {}, put = (k, x, z, s, c) => (D[k] = D[k] || []).push({ p: V3(x, gy(x, z) - .04, z), s, ry: rnd(6.28), c }); const T = o.trees || ['tree', 'treepink', 'pine']; const N = o.n || 11; for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1; put(T[i % T.length], u * 11 + rnd(-.5, .5), (o.tz || -5.5) - rnd(2.2) - (1 - Math.abs(u)) * 1.2, rnd(.95, 1.45)); } for (let i = 0; i < 6; i++) put('bush', rnd(-9, 9), (o.tz || -5.5) + rnd(.4, 1.3), rnd(.8, 1.3)); for (let i = 0; i < 24; i++) { const x = rnd(-8, 8), z = Math.random() < .5 ? rnd(-4, -1.6) : rnd(2.2, 3.3); put('flower', x, z, rnd(.7, 1.2), pick(['#FF8FB8', '#FFFFFF', '#FFD84D', '#C3A1FF', '#7CC8FF'])); } for (let i = 0; i < 44; i++) put('tuft', rnd(-9, 9), Math.random() < .5 ? rnd(-4.5, -1) : rnd(1.6, 3.8), rnd(.6, 1.2)); for (const k in D) this.add(instances(k, D[k], k === 'flower' ? { colored: 1, sway: [.12, 1.6, 0, 0] } : k === 'tuft' ? { sway: [.35, 1.9, 0, 0], cast: false } : { sway: [.012, 1.1, 0, 0] })); return gy;
   }
-  // the stage floor and a pool of light where she dances
-  c.fillStyle = vgrad(c, 610, 800, [[0, '#C68A4E'], [1, '#8D5A2B']]); c.fillRect(0, 610, 1200, 190);
-  c.strokeStyle = 'rgba(80,40,10,.35)'; c.lineWidth = 3; for (let k = -6; k <= 18; k++) { c.beginPath(); c.moveTo(600 + (k * 100 - 600) * .55, 610); c.lineTo(600 + (k * 100 - 600) * 1.2, 800); c.stroke(); }
-  c.fillStyle = '#6D4C2B'; c.fillRect(0, 600, 1200, 14);
-  const pool = c.createRadialGradient(600, 700, 10, 600, 700, 260); pool.addColorStop(0, 'rgba(255,250,210,.75)'); pool.addColorStop(1, 'rgba(255,250,210,0)'); c.fillStyle = pool; c.beginPath(); c.ellipse(600, 700, 300, 70, 0, 0, Math.PI * 2); c.fill();
-  // the dancer
-  c.save(); c.translate(600 - 600 * .52, 700 - 1390 * .52); c.scale(.52, .52); drawFigure(c, t, { armsUp: performance.now() < (LIFE.armsUntil || 0) }); c.restore();
-  // velvet curtains and the valance with lights
-  for (const s of [-1, 1]) {
-    const x0 = s < 0 ? 0 : 1200, w = 190 + Math.sin(t / 1400 + s) * 6;
-    const g = c.createLinearGradient(x0, 0, x0 - s * w, 0); g.addColorStop(0, '#7F0E2A'); g.addColorStop(1, '#C2185B');
-    c.fillStyle = g; c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 - s * w, 0); c.quadraticCurveTo(x0 - s * (w - 50), 420, x0 - s * (w - 10), 800); c.lineTo(x0, 800); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 6; for (let k = 1; k < 4; k++) { const xx = x0 - s * w * k / 4; c.beginPath(); c.moveTo(xx, 0); c.quadraticCurveTo(xx + s * 12, 400, xx - s * 4, 800); c.stroke(); }
-    c.fillStyle = '#FFD54F'; c.beginPath(); c.ellipse(x0 - s * (w - 34), 430, 22, 12, 0, 0, Math.PI * 2); c.fill();
-  }
-  c.fillStyle = '#A3123E'; c.beginPath(); c.moveTo(0, 0); c.lineTo(1200, 0); c.lineTo(1200, 52); for (let x = 1200; x >= 0; x -= 100) c.quadraticCurveTo(x - 50, 110, x - 100, 52); c.closePath(); c.fill();
-  c.fillStyle = '#FFD54F'; for (let x = 50; x < 1200; x += 100) { c.beginPath(); c.arc(x, 92, 7, 0, Math.PI * 2); c.fill(); }
-  for (const L of STAGE_LIGHTS) { const on = Math.sin(t / 220 + L.x) > -.2; glow(c, L.x, L.y, 20, L.c, on ? .7 : .15); c.fillStyle = on ? L.c : '#6D5A7A'; c.beginPath(); c.arc(L.x, L.y, 6, 0, Math.PI * 2); c.fill(); }
+  skyClouds(n = 4, y = 5.4, z = -7) { for (let i = 0; i < n; i++) { const c = new Faced('cloud', { cast: false, gloss: 0, glow: '#1a1a1a' }); c.g.position.set((i - (n - 1) / 2) * 5 + rnd(-1, 1), y + rnd(-.6, .9), z); c.g.scale.setScalar(rnd(.8, 1.15)); const x = c.g.position.x; this.add(c); this.tick({ update: dt => { c.update(dt); c.g.position.x = x + Math.sin(this.t * .15 + i) * .7; } }); } }
+  cat(p, s = 1, ry = 0) { const r = this.lulu = makeLulu(); r.g.position.set(...p); r.g.scale.setScalar(s); r.g.rotation.y = ry; this.add(r); this.tick({ update: dt => { r.talk = talking('lulu'); r.update(dt); } }); return r; }
+  girl(p, s = 1, ry = 0) { const r = this.qamar = makeQamar(); r.g.position.set(...p); r.g.scale.setScalar(s); r.g.rotation.y = ry; this.add(r); this.tick(r); return r; }
+  cheer(n = 2) { for (const r of [this.lulu, this.qamar].concat(this.crowd || [])) if (r && r.play) { r.play(pick(['cheer', 'clap', 'dance']), n, { mood: pick(['joy', 'laugh']) }); } }
+  // ---- big things to choose from, always the same size on the glass
+  hud(o, sx, sy, px, r = 0) { const g = new THREE.Group(); g.add(o.g || o); g.userData = { sx, sy, px, r, k: 1, tk: 1 }; this.add(g); this.hudL.push(g); this.placeHud(g); return g; }
+  unhud(g) { this.hudL = this.hudL.filter(q => q !== g); this.s.remove(g); }
+  placeHud(g) { const u = g.userData, d = Math.min(C.cD * .2, 3), f = Math.tan(C.fov * Math.PI / 360) * d; const x = (u.sx * 2 - 1) * f * E.asp, y = -(u.sy * 2 - 1) * f; const cm = camera(); g.position.set(x, y, -d).applyMatrix4(cm.matrixWorld); g.quaternion.copy(cm.quaternion); if (u.r) g.rotateX(u.r); const k = u.px / E.H * 2 * f * u.k; g.scale.setScalar(Math.max(k, .0001)); }
+  // a row of choices: list [{o: mesh, id, s: size of the mesh in its own units}], returned with the picked one lifted
+  row(list, o = {}) { const n = list.length, R = { on: null, big: o.big || (n < 6 ? .24 : .21) }; const L = R.L = list.map((q, i) => { q.s = iconSize(q.o); const g = this.hud(q.o, .5, 1.2, 10, q.rx || 0); g.userData.k = 0; g.userData.tk = 0; this.after(.06 * i + .02, () => { g.userData.tk = R.on ? .92 : 1; }); return Object.assign(q, { g, i }); }); this.seat(R); R.clear = () => { L.forEach(q => { q.g.userData.tk = 0; }); this.after(.35, () => L.forEach(q => this.unhud(q.g))); this.rows = (this.rows || []).filter(x => x !== R); }; R.hit = p => { let b = null, bd = 1e9; for (const q of L) { const u = q.g.userData, dx = p.x - u.sx * E.W, dy = p.y - u.sy * E.H, d = Math.max(Math.abs(dx) / (R.per * .52), Math.abs(dy) / (R.per * (R.two ? .54 : .62))); if (d < 1 && d < bd) { bd = d; b = q; } } return b; }; R.pick = q => { R.on = q; L.forEach(x => { x.g.userData.tk = x === q ? 1.22 : .92; }); }; (this.rows = this.rows || []).push(R); return R; }
+  // one line along the bottom; on an upright screen a long row becomes two, so every choice stays big
+  seat(R) { const n = R.L.length, m = Math.min(E.W, E.H), two = R.two = E.asp < .95 && n > 5, c = two ? Math.ceil(n / 2) : n, per = R.per = Math.min(E.W * .97 / c, m * R.big), base = E.H - per * .56 - Math.max(8, E.H * .012); R.L.forEach((q, i) => { const r = two && i >= c ? 1 : 0, k = r ? n - c : c, j = r ? i - c : i, u = q.g.userData; u.sx = .5 + (j - (k - 1) / 2) * per / E.W; u.sy = (base - (two && !r ? per * 1.02 : 0)) / E.H; u.px = per * .78 / (q.s || 1); }); }
+  layoutRows() { for (const R of this.rows || []) this.seat(R); }
+  // ---- showing how
+  handTo(fn, kind = 'tap') { this.handOff(); const h = mesh('hand', { glow: '#2a2222', cast: false }); h.renderOrder = 9; h.traverse(q => { if (q.material) q.material.depthTest = false; }); this.add(h); let t = 0; const o = this.handO = { h, update: dt => { t += dt; const T = kind === 'tap' ? 1.1 : 1.8, c = (t % T) / T; const q = fn(kind === 'tap' ? 0 : clamp((c - .15) / .65, 0, 1)); if (!q) return this.handOff(); const cm = camera(), v = V3().copy(q).sub(cm.position), d = v.length(); v.multiplyScalar(Math.min(1, C.cD * .5 / d)); const s = E.H * .0 + v.length() * Math.tan(C.fov * Math.PI / 360) * .26; h.position.copy(cm.position).add(v); h.quaternion.copy(cm.quaternion); const dn = kind === 'tap' ? Math.max(0, Math.sin(c * 6.283)) : (c > .1 && c < .85 ? 1 : 0); h.rotateX(-.35 - dn * .35); h.rotateZ(.35); h.translateY(-s * (.72 - dn * .14)); h.translateX(s * .2); h.scale.setScalar(s * (1 - dn * .1) * Math.min(1, t * 5) * (kind === 'tap' ? 1 : clamp(Math.min(c * 9, (1 - c) * 8), .001, 1))); } }; this.tick(o); }
+  handOff() { if (this.handO) { this.untick(this.handO); this.s.remove(this.handO.h); this.handO = null; } }
+  step(dt) { super.step(dt); if (this.hudL.length) for (const g of this.hudL) { const u = g.userData; u.v = (u.v || 0) + ((u.tk - u.k) * 170 - (u.v || 0) * 15) * dt; u.k = Math.max(0, u.k + u.v * dt); this.placeHud(g); } if (this.idle < .1) this.handOff(); if (!this.done && this.idle > this.hintAt) { this.idle = 0; this.hint(); } }
+  // ---- the way out: a cheer, then the surprise
+  async finish(o = {}) { if (this.done) return; this.done = true; this.handOff(); sfx('win'); this.cheer(3); const c = C.cAt.clone(); for (let i = 0; i < 4; i++) this.after(i * .22, () => this.fx.burst(V3(c.x + rnd(-2, 2), c.y + rnd(.2, 1.6), c.z + 1), 26, { v: 4.4 })); await say(o.say || 'u_done', { pri: 3 }); await this.wait(o.wait === undefined ? .7 : o.wait); go(o.to || 'egg', { from: o.from }); }
 }
+const _b = new THREE.Box3(), _v = V3(); const iconSize = o => { const q = o.g || o; q.updateMatrixWorld(true); _b.setFromObject(q); _b.getSize(_v); return Math.max(_v.x, _v.y * (_v.y > _v.x * 2.4 ? .68 : .92), .05); };
+// ---------- rubbing colour onto anything: her finger is the brush, the vertices are the paper
+export class Rub {
+  constructor(m, o = {}) { this.m = m; const g = this.g = o.shared ? m.geometry : (m.geometry = m.geometry.clone()); this.n = g.attributes.position.count; this.pc = new Uint8Array(this.n * 4); this.at = new THREE.BufferAttribute(this.pc, 4, true); this.at.setUsage(THREE.DynamicDrawUsage); g.setAttribute('pc', this.at); this.r = o.r || .2; this.done = 0; this.hitN = V3(); this.last = null; this.full = 0; m.userData.own = 1; const N = g.attributes.normal; this.front = 0; this.fr = new Uint8Array(this.n); for (let i = 0; i < this.n; i++) if (!o.front || N.getZ(i) > .15) { this.fr[i] = 1; this.front++; } this.seen = 0; this.c = new THREE.Color(); }
+  hit(x, y) { const h = rayAt(x, y).intersectObject(this.m, false); return h.length ? h[0] : null; }
+  at3(h, col, amt = 1) { const inv = new THREE.Matrix4().copy(this.m.matrixWorld).invert(), p = h.point.clone().applyMatrix4(inv), n = h.face.normal, P = this.g.attributes.position.array, N = this.g.attributes.normal, r2 = this.r * this.r, c = this.c.set(col).convertLinearToSRGB(), R = c.r * 255, G = c.g * 255, B = c.b * 255, a = this.pc; let ch = 0; for (let i = 0, j = 0; i < this.n; i++, j += 3) { const dx = P[j] - p.x, dy = P[j + 1] - p.y, dz = P[j + 2] - p.z, d = dx * dx + dy * dy + dz * dz; if (d > r2) continue; if (N.getX(i) * n.x + N.getY(i) * n.y + N.getZ(i) * n.z < -.25) continue; const k = Math.min(1, (1 - Math.sqrt(d / r2)) * 2.4) * amt, q = i * 4, o = a[q + 3] / 255, w = k + o * (1 - k); if (w <= 0) continue; const t = k / w; a[q] += (R - a[q]) * t; a[q + 1] += (G - a[q + 1]) * t; a[q + 2] += (B - a[q + 2]) * t; const b = a[q + 3]; a[q + 3] = Math.max(b, Math.round(w * 255)); if (b < 128 && a[q + 3] >= 128 && this.fr[i]) this.seen++; ch = 1; } if (ch) this.at.needsUpdate = true; this.full = this.seen / Math.max(1, this.front); return ch; }
+  stroke(p, col) { const dx = p.x - p.lx, dy = p.y - p.ly, n = Math.min(14, Math.max(1, Math.ceil(Math.hypot(dx, dy) / 14))); let h = null; for (let i = 1; i <= n; i++) { const q = this.hit(p.lx + dx * i / n, p.ly + dy * i / n); if (q) { this.at3(q, typeof col === 'function' ? col() : col); h = q; } } return h; }
+  fill(col, k = 1) { const c = this.c.set(col).convertLinearToSRGB(), a = this.pc; for (let i = 0; i < this.n; i++) { const q = i * 4; if (a[q + 3] < 250) { const t = k * (1 - a[q + 3] / 255); a[q] += (c.r * 255 - a[q]) * Math.max(t, a[q + 3] ? 0 : 1); a[q + 1] += (c.g * 255 - a[q + 1]) * Math.max(t, a[q + 3] ? 0 : 1); a[q + 2] += (c.b * 255 - a[q + 2]) * Math.max(t, a[q + 3] ? 0 : 1); a[q + 3] = Math.max(a[q + 3], k * 255); } } this.at.needsUpdate = true; }
+}
+// ---------- blowing a flat picture up into a soft toy: letters, numbers and her own drawings
+export function inflate(cv, o = {}) { // cv: canvas; everything not transparent becomes body. returns {geo, w, h, top:{x,y,r}, box}
+  const G = o.grid || 96, W = G, H = Math.max(8, Math.round(G * cv.height / cv.width)), t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, W, H); const im = x.getImageData(0, 0, W, H).data, A = new Float32Array((W + 2) * (H + 2)), w2 = W + 2, h2 = H + 2; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) A[(j + 1) * w2 + i + 1] = im[(j * W + i) * 4 + 3] / 255; const th = .42;
+  // distance to the outside, in cells (two exact passes per axis are not needed: small grid, brute chamfer is smooth enough)
+  const D = new Float32Array(w2 * h2); for (let i = 0; i < D.length; i++) D[i] = A[i] > th ? 1e3 : 0; const a = 1, b = 1.41421; for (let p = 0; p < 2; p++) { for (let j = 1; j < h2 - 1; j++) for (let i = 1; i < w2 - 1; i++) { const q = j * w2 + i; if (D[q]) D[q] = Math.min(D[q], D[q - 1] + a, D[q - w2] + a, D[q - w2 - 1] + b, D[q - w2 + 1] + b); } for (let j = h2 - 2; j > 0; j--) for (let i = w2 - 2; i > 0; i--) { const q = j * w2 + i; if (D[q]) D[q] = Math.min(D[q], D[q + 1] + a, D[q + w2] + a, D[q + w2 + 1] + b, D[q + w2 - 1] + b); } }
+  const sc = (o.size || 2) / Math.max(W, H), mx = o.max || 9, Z = new Float32Array(D.length); for (let i = 0; i < D.length; i++) { const d = Math.max(0, Math.min(D[i], mx) - .5); Z[i] = D[i] ? Math.sqrt(d * (2 * mx - d)) * (o.fat || .8) + .35 : 0; } for (let p = 0; p < (o.smooth || 3); p++) { const Q = Z.slice(); for (let j = 1; j < h2 - 1; j++) for (let i = 1; i < w2 - 1; i++) { const q = j * w2 + i; if (D[q]) Z[q] = (Q[q] * 2 + Q[q - 1] + Q[q + 1] + Q[q - w2] + Q[q + w2]) / 6; } }
+  const id = new Int32Array(w2 * h2).fill(-1), P = [], U = [], I = [], X = (i) => (i - w2 / 2 + .5) * sc, Y = j => -(j - h2 / 2 + .5) * sc; let n = 0; const inside = (i, j) => D[j * w2 + i] > 0; const need = (i, j) => { for (let q = -1; q <= 0; q++) for (let r = -1; r <= 0; r++) { const s = [[i + r, j + q], [i + r + 1, j + q], [i + r, j + q + 1], [i + r + 1, j + q + 1]]; if (s.every(([a, b]) => a >= 0 && b >= 0 && a < w2 && b < h2) && s.some(([a, b]) => inside(a, b))) return true; } return false; };
+  for (let j = 0; j < h2; j++) for (let i = 0; i < w2; i++) if (need(i, j)) { let px = i, py = j; if (!inside(i, j)) { // pull the rim onto the true edge
+        let gx = 0, gy = 0, c = 0; for (let q = -1; q <= 1; q++) for (let r = -1; r <= 1; r++) { const u = i + r, v = j + q; if (u >= 0 && v >= 0 && u < w2 && v < h2 && inside(u, v)) { const al = A[v * w2 + u], f = clamp(1 - (al - th) / Math.max(.05, al - A[j * w2 + i]), .15, .95); gx += r * f; gy += q * f; c++; } } if (c) { px += gx / c; py += gy / c; } }
+      id[j * w2 + i] = n++; P.push(X(px), Y(py), Z[j * w2 + i] * sc); U.push((px - .5) / W, 1 - (py - .5) / H); }
+  const nf = n; const bk = new Int32Array(w2 * h2).fill(-1); for (let j = 0; j < h2; j++) for (let i = 0; i < w2; i++) { const q = j * w2 + i; if (id[q] < 0) continue; if (!inside(i, j)) bk[q] = id[q]; else { bk[q] = n++; P.push(X(i), Y(j), -Z[q] * sc * (o.back || 1)); U.push((i - .5) / W, 1 - (j - .5) / H); } }
+  for (let j = 0; j < h2 - 1; j++) for (let i = 0; i < w2 - 1; i++) { const q = [j * w2 + i, j * w2 + i + 1, (j + 1) * w2 + i, (j + 1) * w2 + i + 1]; if (![0, 1, 2, 3].some(k => D[q[k]] > 0)) continue; const f = q.map(k => id[k]), g = q.map(k => bk[k]); if (f.some(v => v < 0)) continue; I.push(f[0], f[2], f[1], f[1], f[2], f[3], g[0], g[1], g[2], g[1], g[3], g[2]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(n * 4).fill(255), 4, true)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingBox();
+  let best = { d: -1 }; for (let j = 1; j < h2 - 1; j++) for (let i = 1; i < w2 - 1; i++) { const d = D[j * w2 + i]; if (!d) continue; const s = Math.min(d, 9) - j / h2 * 3.2 - Math.abs(i / w2 - .5) * 1.2; if (s > best.d) best = { d: s, x: X(i), y: Y(j), z: Z[j * w2 + i] * sc, r: Math.min(d, 9) * sc }; } return { geo: g, top: best, sc }; }
+const gc = {}; export function glyphGeo(ch, size = 2) { const k = ch + size; if (!gc[k]) gc[k] = inflate(textCanvas(ch, '#fff', 320), { size, grid: 92, fat: .62, max: 6, smooth: 4 }).geo; return gc[k]; }
+export function glyphMesh(ch, size = 2, o = {}) { const m = new THREE.Mesh(glyphGeo(ch, size), toy(Object.assign({ gloss: .5 }, o))); m.castShadow = m.receiveShadow = true; return m; }
+export const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+export { THREE, V3, E, clamp, damp, lerp, rnd, pick, look, lightAt, C, camera, rayAt, project, nearest, onPlane, pxPerUnit, shake, geo, has, toy, LIGHT, Rig, Faced, say, named, tell, sfx, note, music, quiet, prep, stopVoice, mesh, SAVE, save, go };

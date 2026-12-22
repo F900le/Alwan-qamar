@@ -1,224 +1,97 @@
+// Qamar's own little planet. She spins it with a finger; the two friends run on top of it, and the sky goes from day to
+// night as it turns. Every place on it is one game. Tap the place in front of you and go in.
+import * as THREE from 'three'; import { V3, E, Scene, clamp, damp, lerp, rnd, pick, shuffle, look, lightAt, nearest, pxPerUnit, project, onPlane, camera } from './engine.js';
+import { geo, has } from './models.js'; import { toy, LIGHT } from './toy.js'; import { Rig, Faced } from './rig.js'; import { Fx } from './fx.js'; import { A, say, named, tell, sfx, note, music, talking, quiet, prep } from './audio.js'; import { SAVE, save, oldWorks } from './save.js'; import { makeQamar, makeLulu, makeFriend, FRIENDS } from './cast.js'; import { PLACES, rainbowMesh, mesh } from './places.js'; import { go } from './flow.js';
+export const RAD = 14, N = PLACES.length, STEP = Math.PI * 2 / N;
+const srgb = h => new THREE.Color(h);
+// sky around the ring: [top, middle, horizon, lamp, lamp strength, from above, from below, ambient, stars]
+export const SKIES = {
+  day: ['#4DB4FF', '#9ADAFF', '#E6F7FF', '#FFF2D8', .64, '#DCEBFF', '#FFE2CC', .62, 0], morning: ['#6CC4FA', '#BDE9F7', '#FFF6DC', '#FFF0CF', .66, '#E2F0FF', '#FFE6C8', .62, 0], gold: ['#79C4FF', '#FFE2B0', '#FFF2D2', '#FFE3AE', .7, '#E8E6FF', '#FFD9B0', .6, 0],
+  pink: ['#93A6FF', '#FFB9CE', '#FFE3D2', '#FFD7B4', .66, '#F1DAFF', '#FFC6BC', .62, .05], dusk: ['#5A58C8', '#C680D8', '#FFB790', '#FFC19A', .62, '#CDBBFF', '#E0A0C8', .6, .3], night: ['#10174A', '#2B3B90', '#747BD6', '#D0D8FF', .5, '#A3AFFA', '#7480D6', .66, 1], magic: ['#2B2F80', '#7E66CE', '#FFAAC4', '#F0CFFF', .5, '#BDB6FF', '#A78BD8', .62, .7], sunrise: ['#7FACF4', '#FFCBB4', '#FFEEC8', '#FFE2B4', .66, '#E8DEFF', '#FFD0B4', .62, .08] };
+const cc = {}, colors = k => cc[k] = cc[k] || SKIES[k].map(v => typeof v === 'string' ? srgb(v) : v);
+export function skyDome() { const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthWrite: false, depthTest: false, uniforms: { a: { value: srgb('#4DB4FF') }, b: { value: srgb('#9ADAFF') }, c: { value: srgb('#E6F7FF') }, st: { value: 0 }, uT: LIGHT.uT, tw: { value: 0 }, asp: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'varying vec2 u; void main(){u=position.xy;gl_Position=vec4(position.xy,.9999,1.);}', fragmentShader: `varying vec2 u; uniform vec3 a,b,c; uniform float st,uT,tw; uniform vec2 asp; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} vec3 S(vec3 c){return pow(max(c,0.),vec3(.4545));}
+ void main(){float y=u.y*.5+.5;vec3 k=y>.62?mix(b,a,smoothstep(.62,1.05,y)):mix(c,b,smoothstep(.18,.62,y));k=S(k);if(st>.01){vec2 p=(u*asp+vec2(tw*2.2,0.))*9.;vec2 i=floor(p),f=fract(p)-.5;float r=h(i);vec2 o=(vec2(h(i+7.),h(i+13.))-.5)*.7;float d=length(f-o);float s=smoothstep(.055*(.5+r),.0,d)*step(.45,r)*(.6+.4*sin(uT*(1.+r*3.)+r*40.));k+=s*st*smoothstep(.35,.6,y);}gl_FragColor=vec4(k,1.);}` });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = -10; q.userData.own = 1; q.set = (A0, B0, t) => { const x = colors(A0), y = colors(B0), u = m.uniforms; u.a.value.lerpColors(x[0], y[0], t); u.b.value.lerpColors(x[1], y[1], t); u.c.value.lerpColors(x[2], y[2], t); u.st.value = lerp(x[8], y[8], t); u.asp.value.set(E.asp, 1); LIGHT.uKey.value.lerpColors(x[3], y[3], t); LIGHT.uKeyI.value = lerp(x[4], y[4], t); LIGHT.uSky.value.lerpColors(x[5], y[5], t); LIGHT.uGnd.value.lerpColors(x[6], y[6], t); LIGHT.uAmb.value = lerp(x[7], y[7], t); LIGHT.uFogC.value.lerpColors(x[2], y[2], t); LIGHT.uRim.value.lerpColors(x[1], y[1], t).lerp(srgb('#ffffff'), .5); }; return q; }
+// deterministic scatter so the planet is the same planet every day
+const seeded = s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1 | 0, s = Math.imul(s ^ s >>> 13, 3266489917), ((s ^= s >>> 16) >>> 0) / 4294967296);
+export const radius = z => Math.sqrt(RAD * RAD - z * z * .9);
+export const onRing = (th, z, up = 0) => { const r = radius(z) + up; return V3(Math.sin(th) * r, Math.cos(th) * r, z); };
+export function groundMat() { const m = toy({ gloss: 0 }); m.fragmentShader = m.fragmentShader.replace('vec3 tint=uTint;', `vec3 tint=uTint; { float an=atan(vR.x,vR.y)*${RAD.toFixed(1)}; vec2 g=vec2(an,vR.z); float n=sin(g.x*.9+sin(g.y*1.3)*1.2)*sin(g.y*1.1+sin(g.x*.7))*.5+.5; float n2=sin(g.x*3.1+g.y*1.7)*sin(g.y*3.7-g.x*1.3)*.5+.5; vec3 g1=toLin(vec3(.56,.83,.42)),g2=toLin(vec3(.66,.90,.47)),g3=toLin(vec3(.47,.76,.38)); A=mix(mix(g1,g2,smoothstep(.35,.7,n)),g3,smoothstep(.62,.8,n2)*.35);
+  float pw=1.05+.16*sin(g.x*1.7)+.1*sin(g.x*3.9+1.); float d=abs(g.y-1.15)-pw*.86; vec3 sand=mix(toLin(vec3(1.,.88,.68)),toLin(vec3(.97,.82,.6)),n2); A=mix(A,g3*.86,smoothstep(.16,.04,d)*.8); A=mix(A,sand,smoothstep(.05,-.03,d)); vec2 c=vec2(g.x*1.5,g.y*1.5);vec2 ci=floor(c),cf=fract(c)-.5;float rr=fract(sin(dot(ci,vec2(12.9,78.2)))*43758.5);float pb=smoothstep(.17,.13,length(cf-vec2(rr-.5,fract(rr*7.)-.5)*.5))*step(.55,rr)*step(d,-.12);A=mix(A,toLin(vec3(.93,.76,.55)),pb*.7); A*=vC; }`); return m; }
+function groundGeo() { const nu = 260, zs = []; for (let z = -10; z <= 8.01; z += z > -2 && z < 4 ? .5 : .9) zs.push(z); const nv = zs.length, P = new Float32Array((nu + 1) * nv * 3), C = new Uint8Array((nu + 1) * nv * 4).fill(255), I = []; let k = 0; for (let j = 0; j < nv; j++) for (let i = 0; i <= nu; i++) { const th = i / nu * Math.PI * 2, z = zs[j], b = clamp((Math.abs(z - .6) - 2.2) / 3, 0, 1) * (Math.sin(th * 11 + z) * .16 + Math.sin(th * 23 - z * .8) * .08), r = radius(z) + b; P[k * 3] = Math.sin(th) * r; P[k * 3 + 1] = Math.cos(th) * r; P[k * 3 + 2] = z; k++; } for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, c, b, b, c, d); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('col', new THREE.BufferAttribute(C, 4, true)); g.setIndex(I); g.computeVertexNormals(); return g; }
+export function instances(model, list, o = {}) { // list: [{p, s, ry, rz, c}]
+  const M = new THREE.InstancedMesh(geo(model), toy(Object.assign({ tm: !!geo(model).attributes.skin }, o)), list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = V3(1, 1, 1), c = new THREE.Color(); M.castShadow = o.cast !== false; M.receiveShadow = true; list.forEach((a, i) => { q.setFromEuler(e.set(a.rx || 0, a.ry || 0, a.rz || 0, 'ZYX')); m.compose(a.p, q, s.setScalar(a.s || 1)); M.setMatrixAt(i, m); if (o.colored) M.setColorAt(i, c.set(a.c || '#ffffff').convertLinearToSRGB()); }); M.frustumCulled = false; return M; }
+const FC = ['#FF8FB8', '#FFFFFF', '#FFD84D', '#C3A1FF', '#7CC8FF', '#FF9F6B'];
+export class World extends Scene {
+  constructor(at = 0, back) {
+    super(); this.name = 'world'; this.back = back; { const i = PLACES.findIndex(p => p.id === back); if (i >= 0) at = i; } this.at = at; this.rot = at * STEP; this.v = 0; this.snap = this.rot; this.face = 0; this.focus = -1; this.settled = 0;
+    this.sky = skyDome(); this.add(this.sky); this.fx = this.tick(new Fx(this.s)); this.pl = new THREE.Group(); this.pl.position.y = -RAD; this.add(this.pl); const g = new THREE.Mesh(groundGeo(), groundMat()); g.receiveShadow = true; g.userData.own = 1; this.pl.add(g);
+    this.slots = PLACES.map((p, i) => this.slot(p, i)); this.clouds(); this.friends(); this.gallery(); this.flies(); if (this.fresh) this.after(1.4, () => { const r = this.fresh; if (r.hop) { r.hop(4); r.play('wave', 2, { mood: 'laugh' }); } else if (r.boing) r.boing(); r.g.updateWorldMatrix(true, false); this.fx.hearts(r.g.localToWorld(V3(0, 1.9, 0)), 7); sfx('chime'); });
+    this.lulu = makeLulu(); this.qamar = makeQamar(); this.lulu.g.position.set(-.62, 0, 1.2); this.qamar.g.position.set(.55, 0, 1.0); this.add(this.lulu, this.qamar); this.tick(this.lulu); this.tick(this.qamar);
+    lightAt([0, 1, 0], 9.5, [5, 10, 7.5]); this.turn(0);
+  }
+  slot(p, i) {
+    const g = new THREE.Group(), th = i * STEP, R = seeded(i * 977 + 31), D = { tree: [], treepink: [], pine: [], palm: [], bush: [], mushroom: [], rock: [], flower: [], tuft: [] }; g.userData.th = th; this.pl.add(g);
+    const put = (k, a, z, s, x = {}) => D[k].push(Object.assign({ p: onRing(th + a, z, -.03), s, ry: R() * 6.28, rz: -(th + a) }, x)); const W = STEP / 2; // the half width of a slot, in radians
+    const kinds = p.trees || ['tree', 'treepink', 'pine']; [-.96, -.72, .74, .98].forEach((u, j) => put(kinds[(i + j) % kinds.length], W * u + (R() - .5) * .04, -4.2 - R() * 2.6, .92 + R() * .5)); put(kinds[(i + 1) % kinds.length], W * (.2 - R() * .4), -7.2, 1.1 + R() * .4);
+    put('bush', -W * .86, -2.6 - R(), .9 + R() * .3); put('bush', W * .88, -2.3 - R(), .8 + R() * .4); put('mushroom', W * (R() > .5 ? .95 : -.95), 2.9 + R(), .55 + R() * .3); put('rock', W * (R() - .5) * 1.8, 3.4 + R(), .7); if (R() > .4) put('rock', W * (R() - .5) * 1.9, -2.2, .8);
+    for (let k = 0; k < 13; k++) { let z = R() < .55 ? 2.7 + R() * 2.4 : -1.2 - R() * 3; put('flower', W * (R() * 2 - 1), z, .8 + R() * .5, { c: FC[Math.floor(R() * 6)], rz: -(th) }); } for (let k = 0; k < 34; k++) { let z = R() < .5 ? 2.5 + R() * 3 : -1 - R() * 4; put('tuft', W * (R() * 2 - 1), z, .7 + R() * .7); }
+    for (const k in D) if (D[k].length) { const M = instances(k, D[k], k === 'flower' ? { colored: 1, sway: [.12, 1.6, 0, 0] } : k === 'tuft' ? { sway: [.35, 1.9, 0, 0], cast: false } : k === 'rock' || k === 'mushroom' ? {} : { sway: [k === 'palm' ? .02 : .012, 1.1, 0, 0] }); M.userData.sw = 1; g.add(M); }
+    const h = new THREE.Group(); h.position.copy(onRing(th, -1.75, .02)); h.rotation.z = -th; h.userData.k = 1.22; h.scale.setScalar(1.22); g.add(h); const o = p.build(h, this) || {}; return { p, g, h, o, th, pop: 0, pv: 0 };
+  }
+  flies() { this.bf = ['#FF9FD0', '#7CC8FF', '#FFD84D'].map((c, i) => { const g = new THREE.Group(), q = new THREE.Group(), L = [-1, 1].map(s => { const w = new THREE.Group(), m = mesh('butterfly_wing', { tint: c, side: THREE.DoubleSide, cast: false }); if (s < 0) m.scale.x = -1; w.add(m); q.add(w); return w; }); q.add(mesh('butterfly_body', { cast: false })); q.rotation.x = -.5; g.add(q); g.scale.setScalar(.34); this.add(g); return { g, L, i, t: i * 7, fl: 0, p: V3() }; }); }
+  clouds() { this.cl = []; this.cg = new THREE.Group(); this.cg.position.y = -RAD; this.add(this.cg); for (let i = 0; i < 9; i++) { const c = new Faced('cloud', { cast: false, gloss: 0, glow: '#1a1a1a' }); const th = i * Math.PI * 2 / 9 + .2, r = RAD + 4.3 + (i % 3) * .75; c.g.position.set(Math.sin(th) * r, Math.cos(th) * r, -3.6 - (i % 2) * 1.6); c.g.rotation.z = -th; c.g.scale.setScalar(.85 + (i % 3) * .18); c.eyes.length && (c.th = th); c.r = r; c.rain = 0; c.bob = i; this.cg.add(c.g); this.cl.push(c); this.tick(c); } }
+  friends() { this.fr = []; const L = SAVE.friends.slice(-26); L.forEach((f, i) => { const n = f.k; if (!has(n) && n !== 'doodle') return; const r = makeFriend(f); if (!r) return; const k = SAVE.friends.indexOf(f), slot = (k * 4 + 1) % N, side = (Math.floor(k / N) % 2 ? -1 : 1), th = (slot + .5) * STEP + (side > 0 ? -.035 : .05), z = side > 0 ? -.35 : 2.55; const fresh = Date.now() - (f.t || 0) < 40000 && this.at !== undefined; const T = fresh ? this.at * STEP + .14 : th; r.th = T; r.z = fresh ? 1.9 : z; r.home = T; if (fresh) { this.fresh = r; } r.go = 0; r.wait = rnd(2, 8); r.g.scale.setScalar((f.s || .72)); this.pl.add(r.g); r.place = () => { r.g.position.copy(onRing(r.th, r.z)); r.g.rotation.set(0, 0, -r.th); r.g.rotateY(r.ry || 0); }; r.ry = 0; r.place(); r.f = f; this.fr.push(r); }); }
+  // her drawings from the first version of the game hang on a line between two trees, exactly as she left them
+  gallery() { this.cards = []; const th = 1.5 * STEP; oldWorks(4).then(async L => { if (!this.alive || !L.length) return; const g = new THREE.Group(), W = 4.6; g.position.copy(onRing(th, -2.7)); g.rotation.z = -th; g.userData.th = th; this.pl.add(g); this.gal = g; const post = x => { const m = mesh('brush', { tint: '#FFFFFF' }, [x, 2.55, 0], [1.3, 1.75, 1.3], [Math.PI, 0, 0]); g.add(m); }; post(-W / 2); post(W / 2); const Y = u => 2.36 - .34 * (1 - (2 * u - 1) ** 2), pts = [...Array(13)].map((_, i) => V3((i / 12 - .5) * W, Y(i / 12), 0)), tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .018, 5), n = tg.attributes.position.count; tg.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(n * 4).fill(255), 4, true)); const ln = new THREE.Mesh(tg, toy({ mul: '#FFE2EF' })); ln.userData.own = 1; g.add(ln);
+      for (let i = 0; i < L.length; i++) { const c = document.createElement('canvas'), x = c.getContext('2d'); let im = null; try { im = await picture(L[i].thumb); } catch (e) {} if (!im || !this.alive) continue; const k = 256 / Math.max(im.width, im.height), a = Math.round(im.width * k), b = Math.round(im.height * k); c.width = a + 22; c.height = b + 22; x.fillStyle = '#fffdfa'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 11, 11, a, b); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const h = .96 * c.height / Math.max(c.width, c.height), wd = .96 * c.width / Math.max(c.width, c.height), q = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(wd, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })), pg = mesh('heartlet', { mul: ['#FF7FA8', '#7CC8FF', '#FFC93C', '#7ED67A'][i % 4] }, [0, .02, .04], .2); m.position.y = -h / 2 - .02; m.userData.own = 1; q.add(m, pg); const u = (i + .5) / L.length; q.position.set((u - .5) * (W - .5), Y(u), .03); g.add(q); this.cards.push({ q, m, i, big: 0, home: q.position.clone(), ph: i * 1.7, blob: L[i].blob }); } }); }
+  async showCard(c) { if (this.cardOn) return; this.cardOn = 1; const m = c.q; sfx('pick'); named('w_old'); m.updateWorldMatrix(true, false); const a = m.getWorldPosition(V3()), par = m.parent; this.s.attach(m); const b = V3(0, 3.0, 3.4), s0 = m.scale.x, r0 = m.rotation.z, s1 = E.asp < .62 ? 1.7 : 2.3; await this.tween(.5, k => { m.position.lerpVectors(a, b, k); m.scale.setScalar(s0 + (s1 - s0) * k); m.rotation.set(0, 0, r0 * (1 - k)); }, 'back'); this.fx.glints(V3(0, 2.4, 3.6), 14, 1); this.fx.hearts(V3(0, 2.2, 3.6), 7); this.lulu.play('clap', 2, { mood: 'joy' }); this.qamar.play('shy', 2, { mood: 'joy' }); await this.wait(2.6); par.attach(m); const p = m.position.clone(), s2 = m.scale.x, z = m.rotation.z; await this.tween(.5, k => { m.position.lerpVectors(p, c.home, k); m.scale.setScalar(s2 + (1 - s2) * k); m.rotation.set(0, 0, z * (1 - k)); }); this.cardOn = 0; }
+  frame() { const n = E.asp < .62, m = E.asp < .95, w = n ? 5.1 : m ? 6.8 : 9.6; this.sideX = n ? 1.62 : m ? 2.1 : 2.75; this.pk = n ? .98 : m ? 1.12 : 1.22; look({ at: [0, n ? 1.7 : m ? 1.9 : 2.0, 0], w, h: m ? 8.2 : 6.7, dir: [0, .16, 1], fov: 28, k: 5 }); }
+  start() {
+    music('world'); this.lulu.play('wave', 1.6, { mood: 'happy' }); if (!SAVE.met) { SAVE.met = 1; save(); }
+    const h = new Date().getHours(), first = !this.back; this.after(first ? .5 : .25, async () => { if (first) await say(h < 11 && h > 4 ? 'hi_m' : h > 17 ? 'hi_e' : pick(['hi1', 'hi2'])); const d = this.slots[this.near()]; await this.wait(.25); if (first && !SAVE.spun) tell('w_spin'); else if (first && quiet()) say(pick(['w_where', d.p.name]), { pri: 0 }); }); const bi = this.back ? PLACES.findIndex(p => p.id === this.back) : -1; if (bi >= 0) this.after(this.fresh ? 3.6 : 1.3, () => { if (this.held || this.going || Math.abs(this.v) > .05 || this.near() !== bi) return; this.saidAt = bi; this.travel = 1; this.snap = Math.round(this.rot / STEP + 1) * STEP; sfx('whoosh', { v: .3 }); }); if (!SAVE.spun) this.after(3.2, () => this.showSwipe());
+  }
+  near() { return ((Math.round(this.rot / STEP) % N) + N) % N; }
+  turn(dt) { // place the planet and light it for where we are
+    this.pl.rotation.z = this.rot; this.cg.rotation.z = this.rot * .8; const f = this.rot / STEP, i = Math.floor(f), t = f - i, a = PLACES[((i % N) + N) % N].sky, b = PLACES[(((i + 1) % N) + N) % N].sky; this.sky.set(a, b, t * t * (3 - 2 * t)); this.sky.material.uniforms.tw.value = this.rot * .25;
+    for (const s of this.slots) { let d = s.th - this.rot; d = Math.atan2(Math.sin(d), Math.cos(d)); s.d = d; s.g.visible = Math.abs(d) < 1.02; }
+    if (this.gal) { let d = 1.5 * STEP - this.rot; d = Math.atan2(Math.sin(d), Math.cos(d)); this.gal.visible = Math.abs(d) < .9; if (this.gal.visible && !this.cardOn) for (const c of this.cards) c.q.rotation.z = Math.sin(this.t * 1.5 + c.ph) * .06 + clamp(-this.v * .25, -.4, .4); }
+    for (const r of this.fr) { let d = r.th - this.rot; d = Math.atan2(Math.sin(d), Math.cos(d)); r.d = d; r.g.visible = Math.abs(d) < .8; }
+  }
+  down(p) {
+    this.touch = p; this.grab = this.rot; this.vv = 0; this.v = 0; this.held = 1; this.travel = null; if (this.sw) { this.s.remove(this.sw); this.sw = null; }
+    const c = nearest(p.x, p.y, [{ p: this.lulu.g.position.clone().setY(1), r: .8, k: 'lulu' }, { p: this.qamar.g.position.clone().setY(1), r: .7, k: 'qamar' }], 1, 40); this.dn = c;
+  }
+  move(p) { if (this.touch !== p) return; const u = pxPerUnit(V3(0, 0, 1)); const d = -(p.dx) / u / RAD; if (p.moved > 14 || this.sliding) { this.sliding = 1; this.rot += d; this.vv = lerp(this.vv, d / Math.max(E.dt, .008), .4); if (Math.abs(p.x - p.x0) > 60 && !SAVE.spun) { SAVE.spun = 1; save(); } } }
+  up(p) { if (this.touch !== p) return; this.touch = null; this.held = 0; const sl = this.sliding; this.sliding = 0; if (sl && !p.tap) { this.v = clamp(this.vv, -2.6, 2.6); this.snap = null; sfx('whoosh', { v: clamp(Math.abs(this.v) * .25, 0, .5), gap: .3 }); return; } this.v = 0; if (p.tap || p.moved < 40) this.tapAt(p); }
+  tapAt(p) {
+    if (this.gal && this.gal.visible && this.cards.length) { const c = nearest(p.x, p.y, this.cards.map(c => ({ p: () => { c.m.updateWorldMatrix(true, false); return c.m.getWorldPosition(V3()); }, r: .5, c })), 1.1, 36); if (c && !this.dn) return this.showCard(c.c); }
+    if (this.dn) { const w = this.dn.k; if (w === 'lulu') return this.tickle(this.lulu); return this.tickle(this.qamar, 1); }
+    const bt = nearest(p.x, p.y, this.bf.filter(b => b.g.visible).map(b => ({ p: b.g.position, r: .3, b })), 1, 30); if (bt) { bt.b.fl = 1.6; this.fx.glints(bt.b.g.position, 8, .3); note(pick([84, 86, 88, 91]), .4); sfx('sparkle', { v: .4 }); return; }
+    const fr = nearest(p.x, p.y, this.fr.filter(r => r.g.visible).map(r => ({ p: () => { const q = V3(0, .9 * r.g.scale.y, 0); r.g.updateWorldMatrix(true, false); return r.g.localToWorld(q); }, r: .55, o: r })), 1.05, 34); if (fr) return this.pokeFriend(fr.o);
+    const list = this.slots.filter(s => s.g.visible && Math.abs(s.d) < .75).map(s => ({ p: () => { s.h.updateWorldMatrix(true, false); return s.h.localToWorld(V3(0, 1.4, 0)); }, r: 2.1, o: s })); const s = (nearest(p.x, p.y, list, 1, 60) || {}).o; const q = nearest(p.x, p.y, this.cl.map(c => ({ p: () => { c.g.updateWorldMatrix(true, false); return c.g.getWorldPosition(V3()); }, r: .8, o: c })), 1, 40); if (q && (!s || p.y < E.H * .3)) return this.rain(q.o);
+    if (s) { if (Math.abs(s.d) < STEP * .5) return this.enter(s); this.travel = 1; this.snap = Math.round(this.rot / STEP + s.d / STEP) * STEP; sfx('tap'); return; } const G = onPlane(p.x, p.y, 1.4); G.y = Math.max(G.y, .05); this.fx.glints(G, 6, .25); sfx('tap', { vary: .1 }); this.lulu.look = this.qamar.look = G; this.after(1.2, () => { this.lulu.look = this.qamar.look = null; });
+  }
+  tickle(r, girl) { r.play('giggle', .9, { mood: 'laugh' }); r.squash(-3); sfx(girl ? 'giggle' : 'meow', { v: .9 }); this.fx.hearts(r.g.position.clone().setY(1.9), 5); if (!girl && Math.random() < .55) this.after(.55, () => say(pick(['l_tickle', 'l_love', 'l_meow']), { pri: 1 })); }
+  pokeFriend(r) { r.poke = 1.4; if (r.hop) { r.hop(3.4); r.play(pick(['wave', 'clap', 'cheer']), 1.5, { mood: 'laugh' }); } else if (r.boing) r.boing(); const F = FRIENDS[r.f.k]; if (F) { sfx(F.sfx, { v: .9 }); named('n_' + r.f.k); } else { sfx('boing'); named('n_doodle'); } r.g.updateWorldMatrix(true, false); this.fx.hearts(r.g.localToWorld(V3(0, 1.8, 0)), 4); }
+  rain(c) { if (c.rain > 0) return; c.rain = 3.2; c.mood = 'laugh'; sfx('rain', { v: .6 }); named('w_rain'); this.after(3.3, () => { c.mood = 'calm'; if (Math.abs(this.near() - 7) > 1) { this.rainbow(); } }); }
+  rainbow() { if (this.rb) return; const m = rainbowMesh({ op: .85, gloss: 0, glow: '#333333', depthWrite: false, cast: false }); m.position.set(0, -.6, -8.5); m.scale.setScalar(.01); this.rb = m; this.add(m); sfx('chime'); say('w_rainbow', { pri: 1 }); this.tween(1.1, q => m.scale.setScalar(2.9 * q + .01), 'back').then(() => this.wait(5)).then(() => this.tween(1, q => { m.material.uniforms.uOp.value = .85 * (1 - q); })).then(() => { this.s.remove(m); this.rb = null; }); }
+  async enter(s) { if (this.going) return; this.going = 1; E.block = 1; sfx('select'); s.pv = -3; const L = [this.lulu, this.qamar]; for (const r of L) { r.look = null; r.play('cheer', 1.1, { mood: 'joy' }); } this.fx.burst(V3(0, 1.8, .3), 16, { v: 3 }); say(s.p.go, { pri: 3 }); await this.wait(.5); look({ at: [0, 1.5, -.8], w: 3.6, h: 3.4, dir: [0, .12, 1], fov: 28, k: 3.4 }); await this.wait(.42); go(s.p.id); }
+  showSwipe() { if (this.sw || SAVE.spun || this.going || !has('hand')) return; const h = new THREE.Mesh(geo('hand'), toy({ glow: '#222222' })); h.renderOrder = 9; h.scale.setScalar(.85); this.add(h); this.sw = h; let t = 0; const o = { update: dt => { if (this.sw !== h) { this.untick(o); return; } t += dt; const c = (t % 2.4) / 2.4, x = lerp(1.7, -1.7, clamp((c - .15) / .6, 0, 1)); h.position.set(x, .9, 2.8); h.rotation.set(-.3, 0, .15 - x * .1); const k = clamp(Math.min(c * 8, (1 - c) * 7), 0, 1); h.scale.setScalar(.85 * k + .001); if (c > .15 && c < .75) this.rot += Math.sin((c - .15) / .6 * Math.PI) * dt * .22; } }; this.tick(o); }
+  hint() { const s = this.slots[this.near()]; if (!SAVE.spun) { say('w_spin', { pri: 0 }); this.showSwipe(); } else { say(pick([s.p.name, 'w_touch', 'w_where']), { pri: 0 }); s.pv = -2.4; } this.lulu.play('point', 1.6, { a: 1, up: 1, mood: 'happy' }); }
+  update(dt) {
+    if (!this.held && !this.going) { if (this.snap === null) { this.v *= Math.exp(-dt * 2.1); this.rot += this.v * dt; if (Math.abs(this.v) < .42) this.snap = Math.round((this.rot + this.v * .35) / STEP) * STEP; } else { const d = this.snap - this.rot, k = this.travel ? 3.6 : 6; this.v = clamp(d * k, -1.25, 1.25); this.rot += this.v * dt; } } else if (this.held) { this.v = damp(this.v, this.vv, 12, dt); this.vv *= Math.exp(-dt * 9); }
+    this.turn(dt); const sp = this.v; const run = Math.abs(sp) > .05 || this.held && this.sliding; if (run) this.stand = 0; else this.stand = (this.stand || 0) + dt; const side = this.stand > .12 && !this.going ? this.sideX : .6; this.face = damp(this.face, Math.abs(sp) > .04 ? clamp(sp * 6, -1, 1) : 0, 9, dt);
+    for (const [r, k, d] of [[this.lulu, 1, -1], [this.qamar, .97, 1]]) { const go = Math.abs(sp) > .05, x = r.g.position.x, tx = d * side, dx = tx - x, st = Math.abs(dx) > .05 && !go; r.g.position.x = x + clamp(dx * 7, -3.4, 3.4) * dt; r.ty = damp(r.ty || 0, go ? this.face * 1.2 : st ? Math.sign(dx) * 1.15 : -d * .28, 10, dt); r.base = go ? (Math.abs(sp) > .5 ? 'run' : 'walk') : st ? 'walk' : 'idle'; r.rate = go ? clamp(6 + Math.abs(sp) * 14, 7, 19) * k : st ? 13 : undefined; r.g.position.y = Math.sqrt(RAD * RAD - r.g.position.x ** 2) - RAD; r.g.rotation.set(0, 0, -r.g.position.x / RAD); r.g.rotateY(r.ty); r.vel = this.vel || (this.vel = V3()); this.vel.x = sp * RAD; }
+    if (Math.abs(sp) > .3) { this.stp = (this.stp || 0) - dt * (1 + Math.abs(sp)); if (this.stp < 0) { this.stp = .3; sfx('step', { v: .14, vary: .15 }); this.fx.puffs(V3(-.3 * Math.sign(sp), .04, 1.1), 2, .15, { s: .5, c: '#FFF1D8' }); } }
+    const n = this.near(); if (n !== this.focus && Math.abs(sp) < .35) { this.focus = n; this.settled = 0; } this.settled += dt; if (this.settled > .22 && this.settled - dt <= .22 && this.t > 1.2 && !this.going) { const s = this.slots[n]; s.pv = -2.8; sfx('place', { v: .5 }); if (this.saidAt !== n) { this.saidAt = n; say(s.p.name, { pri: 1 }); } this.at = n; SAVE.at = n; }
+    this.slots.forEach((s, i) => { s.pv += (-s.pop * 130 - s.pv * 9) * dt; s.pop += s.pv * dt; const b = i === this.focus && !this.going ? Math.max(0, Math.sin(this.t * 2.2)) * .025 : 0, q = clamp(s.pop + b, -.3, .3); const K = this.pk || 1.22; s.h.scale.set((1 - q * .5) * K, (1 + q) * K, (1 - q * .5) * K); if (s.g.visible && s.o.update) s.o.update(dt, this.t, i === this.focus); }); if (this.focus >= 0 && !this.going && Math.random() < dt * 2.2) { const s = this.slots[this.focus]; s.h.updateWorldMatrix(true, false); this.fx.glints(s.h.localToWorld(V3(rnd(-1.3, 1.3), rnd(.6, 2.8), .8)), 1, .2); }
+    const nt = this.sky.material.uniforms.st.value; for (const b of this.bf) { b.t += dt * (1 + b.fl * 3); b.fl = Math.max(0, b.fl - dt); const t = b.t, x = Math.sin(t * .31 + b.i * 2) * (this.sideX + .6), y = 1.5 + Math.sin(t * .53 + b.i) * .75 + Math.sin(t * 2.3) * .12 + b.fl * .5, z = 1.6 + Math.sin(t * .41 + b.i * 3) * .9; b.g.rotation.z = clamp((b.p.x - x) * 12, -.7, .7); b.p.set(x, y, z); b.g.position.copy(b.p); b.g.visible = nt < .55; b.L.forEach((w, i) => { w.rotation.y = (i ? -1 : 1) * (.2 + Math.abs(Math.sin(t * 9)) * 1.0); }); if (!b.g.visible && Math.random() < dt * 3) this.fx.put('glint', { x, y, z, g: 0, s: rnd(.12, .22), life: 1.1, c: '#FFF3A0', face: 1 }); }
+    for (const c of this.cl) { c.g.position.y = Math.cos(c.th) * (c.r + Math.sin(this.t * .7 + c.bob) * .12); if (c.rain > 0) { c.rain -= dt; c.g.updateWorldMatrix(true, false); const w = c.g.getWorldPosition(V3()); for (let k = 0; k < 2; k++) this.fx.put('drop', { x: w.x + rnd(-.7, .7), y: w.y - .3, z: w.z + rnd(-.2, .4), vy: -3, g: 7, s: .09, life: 1.1, c: '#8FD8FF' }); } }
+    for (const r of this.fr) if (r.g.visible) { const nr = Math.abs(r.d) < .13; if (nr && !r.near && Math.abs(this.v) > .15 && r.play) { r.play(pick(['wave', 'cheer', 'clap']), 1.3, { mood: 'laugh' }); if (r.hop) r.hop(2.6); } r.near = nr; r.wait -= dt; r.poke = Math.max(0, (r.poke || 0) - dt); if (r.poke > 0 || this.held) { r.go = 0; r.ry = damp(r.ry, 0, 8, dt); } else if (r.go) { const d = r.go - r.th; if (Math.abs(d) < .004) { r.go = 0; r.wait = rnd(2, 7); } else { r.th += Math.sign(d) * Math.min(Math.abs(d), dt * .055); r.ry = damp(r.ry, Math.sign(d) * 1.2, 7, dt); } } else { r.ry = damp(r.ry, 0, 6, dt); if (r.wait < 0) { if (Math.random() < .6) r.go = r.home + rnd(-.09, .09); else { r.wait = rnd(3, 8); if (r.play) r.play(pick(['wave', 'clap', 'giggle', 'sway']), 1.8, { mood: 'happy' }); } } } if ('base' in r) r.base = r.go ? 'walk' : 'idle'; r.place(); r.update(dt); }
+    this.lulu.talk = talking('lulu');
+    if (this.idle > (this.hn ? 16 : 9) && !this.going) { this.idle = 0; this.hn = 1; this.hint(); }
+  }
+}
 
-// ===================================================================
-//  world.js — the home world («C»: one sun, one ground, soft depth). Everything here is drawn as SVG
-//  strings, without filters, so it stays light on the iPad. Kept inside one object (WORLD) so none of
-//  its small helper names can clash with the rest of the game. Coordinates: the world is a fixed
-//  canvas (1180×820 landscape, 820×1180 portrait, plus phone-shaped 660×1340 and 1476×720) that house.js scales to the screen; the house keeps
-//  its own 1000×720 units, so the six rooms stay exactly where they always were.
-// ===================================================================
-var WORLD = (function () {
-  var N = function (v) { return Math.round(v * 10) / 10; };
-  function RNG(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  var gi = 0, D = [], GC = {};
-  function begin() { D = []; GC = {}; }
-  function svg(vb, body, cls, extra) { return '<svg class="' + cls + '" viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg"' + (extra || '') + ' aria-hidden="true"><defs>' + D.join('') + '</defs>' + body + '</svg>'; }
-  function at(o) { var s = ''; for (var k in o) if (o[k] != null) s += ' ' + k + '="' + o[k] + '"'; return s; }
-  function stops(a) { return a.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] != null ? ' stop-opacity="' + s[2] + '"' : '') + '/>'; }).join(''); }
-  function gid() { return 'wg' + (++gi); }
-  function LG(x1, y1, x2, y2, s) { var id = gid(); D.push('<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse"' + at({ x1: N(x1), y1: N(y1), x2: N(x2), y2: N(y2) }) + '>' + stops(s) + '</linearGradient>'); return 'url(#' + id + ')'; }
-  function RG(cx, cy, r, s, sy) { var id = gid(); var tf = sy && sy != 1 ? ' gradientTransform="translate(' + N(cx) + ' ' + N(cy) + ') scale(1 ' + sy + ') translate(' + N(-cx) + ' ' + N(-cy) + ')"' : ''; D.push('<radialGradient id="' + id + '" gradientUnits="userSpaceOnUse"' + at({ cx: N(cx), cy: N(cy), r: N(r) }) + tf + '>' + stops(s) + '</radialGradient>'); return 'url(#' + id + ')'; }
-  function LB(a, b, c) { var k = a + b + c; if (GC[k]) return GC[k]; var id = gid(); D.push('<linearGradient id="' + id + '" x1=".85" y1="0" x2=".15" y2="1">' + stops([[0, a], [.55, b], [1, c]]) + '</linearGradient>'); return GC[k] = 'url(#' + id + ')'; }
-  function P(d, f, x) { return '<path d="' + d + '" fill="' + (f || 'none') + '"' + (x || '') + '/>'; }
-  function E(cx, cy, rx, ry, f, x) { return '<ellipse cx="' + N(cx) + '" cy="' + N(cy) + '" rx="' + N(rx) + '" ry="' + N(ry) + '" fill="' + (f || 'none') + '"' + (x || '') + '/>'; }
-  function Ci(cx, cy, r, f, x) { return '<circle cx="' + N(cx) + '" cy="' + N(cy) + '" r="' + N(r) + '" fill="' + (f || 'none') + '"' + (x || '') + '/>'; }
-  function Rc(x, y, w, h, r, f, ex) { return '<rect x="' + N(x) + '" y="' + N(y) + '" width="' + N(w) + '" height="' + N(h) + '"' + (r ? ' rx="' + N(r) + '"' : '') + ' fill="' + (f || 'none') + '"' + (ex || '') + '/>'; }
-  function G(cls, s, x) { return '<g' + (cls ? ' class="' + cls + '"' : '') + (x || '') + '>' + s + '</g>'; }
-  function St(c, w, o) { return ' stroke="' + c + '" stroke-width="' + N(w) + '" stroke-linecap="round" stroke-linejoin="round"' + (o != null ? ' stroke-opacity="' + o + '"' : ''); }
-  function Op(o) { return ' opacity="' + o + '"'; }
-  function Tf(x, y, s, r, sx) { return ' transform="translate(' + N(x) + ' ' + N(y) + ')' + (r ? ' rotate(' + r + ')' : '') + (sx != null ? ' scale(' + sx + ' ' + s + ')' : (s != null && s != 1 ? ' scale(' + s + ')' : '')) + '"'; }
-  function hx(c) { c = c.replace('#', ''); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }
-  function rgb(a) { return '#' + a.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
-  function mix(a, b, t) { a = hx(a); b = hx(b); return rgb([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); }
-  function dk(c, t) { return mix(c, '#3A1E14', t); }
-  function lt(c, t) { return mix(c, '#FFFFFF', t); }
-  function sm(p, c, t) { t = t == null ? 1 : t; var n = p.length, d = 'M' + N(p[0][0]) + ' ' + N(p[0][1]); var m = c ? n : n - 1; for (var i = 0; i < m; i++) { var p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n]; if (!c) { if (i == 0) p0 = p1; if (i == n - 2) p3 = p2; } d += 'C' + N(p1[0] + (p2[0] - p0[0]) / 6 * t) + ' ' + N(p1[1] + (p2[1] - p0[1]) / 6 * t) + ' ' + N(p2[0] - (p3[0] - p1[0]) / 6 * t) + ' ' + N(p2[1] - (p3[1] - p1[1]) / 6 * t) + ' ' + N(p2[0]) + ' ' + N(p2[1]); } return d + (c ? 'Z' : ''); }
-  function poly(p) { return 'M' + p.map(function (q) { return N(q[0]) + ' ' + N(q[1]); }).join('L') + 'Z'; }
-  function el(cx, cy, rx, ry, n) { n = n || 18; var p = []; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2; p.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return p; }
-  function xf(p, dx, dy, s, rot) { var c = Math.cos((rot || 0) * Math.PI / 180), si = Math.sin((rot || 0) * Math.PI / 180); s = s == null ? 1 : s; return p.map(function (q) { var x = q[0] * s, y = q[1] * s; return [x * c - y * si + dx, x * si + y * c + dy]; }); }
-  function rr(x, y, w, h, r) { var k = .29 * r; return [[x + r, y], [x + w / 2, y], [x + w - r, y], [x + w - k, y + k], [x + w, y + r], [x + w, y + h / 2], [x + w, y + h - r], [x + w - k, y + h - k], [x + w - r, y + h], [x + w / 2, y + h], [x + r, y + h], [x + k, y + h - k], [x, y + h - r], [x, y + h / 2], [x, y + r], [x + k, y + k]]; }
-  function star4(cx, cy, r, k) { k = k || .26; var p = []; for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 - Math.PI / 2, d = i % 2 ? r * k : r; p.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d]); } return poly(p); }
-  function star5(cx, cy, r) { var p = []; for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? r * .46 : r; p.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d]); } return sm(p, 1, .25); }
-  // one shape, the «C» way: soft light from the upper right, an outline in its own darker colour
-  function paint(p, base, o) { o = o || {}; var d = o.poly ? poly(p) : sm(p, 1, o.t); return P(d, o.flat ? base : LB(lt(base, o.l == null ? .25 : o.l), base, dk(base, o.k == null ? .07 : o.k)), o.sw === 0 ? '' : St(o.ln || dk(base, .34), o.sw || 2.2)); }
-  function ln(p, c, w, o) { return P(p.length > 2 ? sm(p, 0) : 'M' + N(p[0][0]) + ' ' + N(p[0][1]) + 'L' + N(p[1][0]) + ' ' + N(p[1][1]), 'none', St(c, w, o)); }
-  function sparkle(x, y, r, c, o) { return P(star4(x, y, r), c || '#FFF6C9', o == null ? '' : Op(o)); }
-  function glow(cx, cy, rx, ry, c, a) { a = a == null ? .55 : a; return E(cx, cy, rx, ry, RG(cx, cy, rx, [[0, c, a], [.6, c, a * .35], [1, c, 0]], ry / rx)); }
-  function softShadow(cx, cy, rx, ry, a) { return E(cx, cy, rx, ry, RG(cx, cy, rx, [[0, '#3A1E14', a], [.6, '#3A1E14', a * .5], [1, '#3A1E14', 0]], ry / rx)); }
-  var WOOD = '#EBC08E', ROOF = '#F48FB1';
-
-  // ---------- pieces ----------
-  function cloudArt(c, sh) { var b = [[0, 0, 34], [30, -16, 28], [58, 0, 24], [-30, 6, 24], [16, 8, 28], [-8, -20, 22]], g = ''; b.forEach(function (q) { g += Ci(q[0], q[1] + 5, q[2], sh); }); b.forEach(function (q) { g += Ci(q[0], q[1], q[2], c); }); return g; }
-  function hills(x0, x1, y0, amp, n, seed, bottom) { var r = RNG(seed), p = []; for (var i = 0; i <= n; i++) p.push([x0 + i * (x1 - x0) / n, y0 + (r() - .5) * amp * 2]); return 'M' + N(x0) + ' ' + N(bottom) + sm(p, 0).replace(/^M/, 'L') + 'L' + N(x1) + ' ' + N(bottom) + 'Z'; }
-  function tuft(x, y, s, c) { return P('M' + N(x - 7 * s) + ' ' + N(y) + 'Q' + N(x - 6 * s) + ' ' + N(y - 9 * s) + ' ' + N(x - 9 * s) + ' ' + N(y - 15 * s) + 'Q' + N(x - 2 * s) + ' ' + N(y - 9 * s) + ' ' + N(x) + ' ' + N(y - 4 * s) + 'Q' + N(x + 2 * s) + ' ' + N(y - 13 * s) + ' ' + N(x + 8 * s) + ' ' + N(y - 17 * s) + 'Q' + N(x + 6 * s) + ' ' + N(y - 8 * s) + ' ' + N(x + 7 * s) + ' ' + N(y) + 'Z', c); }
-  function smallTree(x, y, s, c) { return G('', paint(rr(-6, -70, 12, 74, 6), '#B98A63', { sw: 1.5 }) + paint(el(0, -92, 34, 36, 16), c, { l: .3, k: .12, sw: 2 }) + E(10, -102, 14, 12, lt(c, .35), Op(.55)), Tf(x, y, s)); }
-  function bigTree(x, y, s, base) {
-    var g = softShadow(10, 4, 120, 16, .18), cl = [[-60, -430, 78], [20, -470, 86], [96, -420, 74], [-20, -360, 70], [70, -350, 66], [130, -380, 52]], ol = dk(base, .3);
-    g += paint([[-28, 0], [-15, -60], [-11, -200], [-12, -300], [8, -300], [13, -200], [19, -60], [36, 0], [10, 6], [-10, 6]], '#B98A63', { sw: 2, l: .25, ln: '#946645' });
-    g += paint([[0, -250], [50, -320], [70, -330], [66, -316], [14, -232]], '#B98A63', { sw: 2, ln: '#946645' }) + paint([[-8, -270], [-60, -330], [-72, -334], [-64, -320], [-14, -252]], '#B98A63', { sw: 2, ln: '#946645' });
-    cl.forEach(function (c) { g += Ci(c[0], c[1], c[2] + 2.4, ol); }); cl.forEach(function (c) { g += Ci(c[0], c[1], c[2], base); });
-    cl.forEach(function (c) { g += E(c[0] - c[2] * .28, c[1] + c[2] * .3, c[2] * .62, c[2] * .5, dk(base, .2), Op(.22)); });
-    cl.forEach(function (c) { g += E(c[0] + c[2] * .3, c[1] - c[2] * .34, c[2] * .42, c[2] * .3, lt(base, .45), Op(.38)); });
-    return G('tree', g, Tf(x, y, s));
-  }
-  function flowerHead(c, h, k) {
-    var g = '';
-    if (k === 1) g += paint([[-12, -h - 2], [-13, -h - 17], [-6, -h - 12], [0, -h - 20], [6, -h - 12], [13, -h - 17], [12, -h - 2], [0, -h + 6]], c, { sw: 1.6, l: .32 });
-    else if (k === 0) { for (var j = 0; j < 6; j++) { var a = j * Math.PI / 3; g += paint(el(Math.cos(a) * 8.5, -h + Math.sin(a) * 8.5, 7, 7, 10), c, { sw: 1.4, l: .3 }); } g += paint(el(0, -h, 5.6, 5.6, 10), '#FFD24D', { sw: 1.2, ln: '#E0A82E' }); }
-    else { for (var i = 0; i < 5; i++) g += paint(xf(el(0, -9.5, 7.2, 10, 12), 0, -h, 1, i * 72), c, { sw: 1.4, l: .3 }); g += paint(el(0, -h, 5.6, 5.6, 10), '#FFD24D', { sw: 1.2, ln: '#E0A82E' }); }
-    return g;
-  }
-  // a flower with its foot at (0,0): stem, two leaves, a head (kind 0/1/2) in her colour
-  function flower(c, h, k) { h = h || 46; return ln([[0, 0], [2, -h * .5], [0, -h + 4]], '#5FA875', 3.2) + paint(xf(el(0, 0, 9, 4.5, 10), 8, -h * .42, 1, -28), '#6DB985', { sw: 1.2 }) + paint(xf(el(0, 0, 8, 4, 10), -8, -h * .3, 1, 28), '#6DB985', { sw: 1.2 }) + flowerHead(c, h, k == null ? 2 : k); }
-  function butterfly(c) { return paint(xf(el(0, 0, 13, 10, 12), -11, -6, 1, -25), c, { sw: 1.6 }) + paint(xf(el(0, 0, 13, 10, 12), 11, -6, 1, 25), c, { sw: 1.6 }) + paint(xf(el(0, 0, 9, 7, 10), -8, 8, 1, 20), lt(c, .25), { sw: 1.4 }) + paint(xf(el(0, 0, 9, 7, 10), 8, 8, 1, -20), lt(c, .25), { sw: 1.4 }) + Rc(-2.2, -12, 4.4, 24, 2.2, '#5D4037') + ln([[0, -12], [-5, -20]], '#5D4037', 1.5) + ln([[0, -12], [5, -20]], '#5D4037', 1.5); }
-  function balloon(x, y, s, c, sx, sy) { return G('', ln([[0, 46], [-4, 80], [sx * .5, (sy + 80) * .5], [sx, sy]], '#A1887F', 1.8, .9) + paint(el(0, 0, 32, 38, 20), c, { l: .4, k: .12, sw: 2 }) + paint([[-5, 38], [5, 38], [6, 46], [-6, 46]], dk(c, .1), { sw: 1.4, poly: 1 }) + E(11, -15, 7, 11, '#fff', Op(.55) + ' transform="rotate(-25 11 -15)"'), Tf(x, y, s)); }
-  // the porch with its door: the old «يلا نتجهز» button, now the way into the house. Units: world px,
-  // relative to the house's left wall top corner.
-  function porchArt(lamp) {
-    var g = paint(rr(-92, 158, 98, 142, 4), '#FFF3E2', { sw: 1.6, ln: '#E5CFAF', l: .2, k: .1 });
-    g += '<g class="w-glow">' + glow(-46, 250, 90, 110, '#FFE38A', .6) + '</g>';
-    g += P('M-76 300L-76 228A30 30 0 0 1 -16 228L-16 300Z', LG(-16, 200, -76, 300, [[0, '#F59BBE'], [1, '#E36A98']]), St('#C2457A', 2.2));
-    g += Rc(-68, 252, 44, 18, 5, 'none', St('#C2457A', 1.6, .5)) + Rc(-68, 276, 44, 18, 5, 'none', St('#C2457A', 1.6, .5));
-    g += Ci(-46, 228, 13, '#FFF6EA', St('#C2457A', 2)) + P('M-50 221L-50 235L-39 228Z', '#EC6A9A');
-    g += Ci(-23, 268, 3.6, '#FFD24D', St('#D59A1E', 1.2));
-    g += P('M-108 166L-46 126L16 166Z', LG(16, 126, -108, 166, [[0, '#FBB3CC'], [1, '#E9799F']]), St('#FFF6EA', 7));
-    g += ln([[-86, 176], [-86, 186]], '#8D6E63', 2) + paint(rr(-92, 186, 13, 19, 5), '#FFF3CC', { sw: 1.4, ln: '#B98A63' }) + '<g class="w-lamp">' + glow(-86, 196, 60, 60, '#FFE38A', .75) + '</g>';
-    g += paint(rr(-82, 170, 72, 22, 10), '#FFF8EE', { sw: 1.4, ln: '#DCC2A0' });
-    g += paint(rr(-102, 296, 112, 11, 5), '#E9DAC6', { sw: 1.4 });
-    return g;
-  }
-  function easelArt() {
-    var g = '', W = '#C99566';
-    g += softShadow(0, 76, 40, 7, .2) + ln([[-30, 70], [-10, -46]], dk(W, .1), 6) + ln([[30, 70], [10, -46]], dk(W, .1), 6) + ln([[0, -50], [0, 76]], dk(W, .25), 5) + paint(rr(-40, 18, 80, 8, 4), W, { sw: 1.4 });
-    g += paint(rr(-46, -58, 92, 78, 8), '#E7B47C', { l: .35, sw: 2 }) + paint(rr(-37, -49, 74, 60, 4), '#FFF9EE', { sw: 1.2, ln: '#E3CBA8', flat: 1 });
-    g += '<image class="w-thumb" x="-37" y="-49" width="74" height="60" preserveAspectRatio="xMidYMid slice" style="display:none"/>';
-    g += '<g class="w-new">' + sparkle(44, -62, 10) + sparkle(-46, -40, 6) + '</g>';
-    return g;
-  }
-  function bookArt() {
-    var g = softShadow(0, 66, 56, 9, .2), S = '#C99566';
-    g += Rc(-48, 36, 96, 30, 0, S, St(dk(S, .34), 1.6)) + E(0, 36, 48, 13, LG(0, 23, 0, 49, [[0, '#E6B98A'], [1, '#D4A273']]), St(dk(S, .34), 1.6)) + E(0, 36, 30, 8, 'none', St(dk(S, .25), 1.2, .6));
-    var b = paint(rr(-40, -54, 80, 96, 9), '#F28DB2', { l: .3, sw: 2.2 }) + paint(rr(-40, -54, 14, 96, 7), dk('#F28DB2', .14), { sw: 0, flat: 1 }) + paint(rr(38, -50, 6, 88, 3), '#FFF6EA', { sw: 1.2 });
-    b += paint(el(6, -8, 21, 21, 14), '#FFFFFF', { sw: 1.6, ln: '#E8B4C8' }) + P(star5(6, -9, 15), '#FFC93C', St('#E0A21E', 1.6)) + sparkle(26, -40, 6, '#fff', .9);
-    g += G('', b, Tf(0, 2, .82));
-    g += '<g class="w-new">' + P(star5(30, -50, 11), '#FFD54F', St('#E0A21E', 1.4)) + sparkle(44, -62, 8) + sparkle(14, -66, 5) + '</g>';
-    return g;
-  }
-  function keyArt() { return Ci(0, 0, 22, '#FFF8EE', Op(.82) + St('#E8D9C6', 1.5)) + Ci(-6, -1, 6.5, 'none', St('#A1887F', 3)) + ln([[1, -1], [12, -1], [12, 5]], '#A1887F', 3) + ln([[7.5, -1], [7.5, 4]], '#A1887F', 3); }
-  function sunArt() { return Ci(0, 0, 44, LG(38, -36, -32, 44, [[0, '#FFF1A8'], [1, '#FFD35C']])) + Ci(0, 0, 52, 'none', St('#FFF6D6', 4, .6)); }
-  function bush(x, y, s) {
-    var base = '#79C597', ol = dk(base, .3), cl = [[-34, -22, 26], [0, -36, 34], [34, -20, 26], [-10, -14, 22], [22, -10, 18]], g = '';
-    cl.forEach(function (c) { g += Ci(c[0], c[1], c[2] + 2.6, ol); }); cl.forEach(function (c) { g += Ci(c[0], c[1], c[2], base); });
-    g += E(8, -48, 16, 10, lt(base, .45), Op(.45));
-    [[-30, -30, '#F48FB1'], [-6, -50, '#FFFFFF'], [18, -34, '#F48FB1'], [36, -24, '#FFF59D'], [-18, -18, '#FFFFFF']].forEach(function (q) { g += Ci(q[0], q[1], 5, q[2], St(dk(q[2], .3), 1.2)) + Ci(q[0], q[1], 2, '#FFB300'); });
-    return G('', g, Tf(x, y, 1, 0, s));
-  }
-
-  // ---------- the house, in its 1000 × 720 units (rooms at ROOM_POS, 280 × 206) ----------
-  function houseFrame(roomPos) {
-    begin(); var g = '';
-    g += softShadow(470, 708, 540, 34, .24);
-    g += G('chimney', paint(rr(740, 58, 58, 118, 6), '#F2A3AE', { sw: 3.4 }) + paint(rr(728, 46, 82, 22, 9), '#FFF1E2', { sw: 3 }) + ln([[744, 92], [794, 92]], dk('#F2A3AE', .2), 2.4, .6) + ln([[744, 126], [794, 126]], dk('#F2A3AE', .2), 2.4, .6) + ln([[769, 92], [769, 126]], dk('#F2A3AE', .2), 2.4, .6));
-    g += '<g class="smoke" fill="#FFFFFF"><circle cx="772" cy="38" r="10"/><circle cx="788" cy="22" r="13"/><circle cx="806" cy="6" r="15"/></g>';
-    g += paint(rr(50, 188, 900, 464, 6), WOOD, { sw: 4.4, ln: dk(WOOD, .32), l: .3, k: .1 });
-    for (var k in roomPos) { var p = roomPos[k]; g += Rc(p[0] - 4, p[1] - 4, 288, 214, 3, '#B7834F'); }
-    g += Rc(52, 412, 896, 3, 0, '#FFF1DA', Op(.8)) + Rc(52, 634, 896, 3, 0, '#FFF1DA', Op(.8));
-    g += paint(rr(34, 646, 932, 58, 14), '#E9DAC6', { sw: 3.4, l: .3, k: .1 }) + E(110, 676, 30, 9, dk('#E9DAC6', .1), Op(.6)) + E(330, 679, 40, 9, dk('#E9DAC6', .1), Op(.6)) + E(590, 675, 34, 9, dk('#E9DAC6', .1), Op(.6)) + E(820, 678, 38, 9, dk('#E9DAC6', .1), Op(.6));
-    var roof = 'M14 206L486 26Q500 19 514 26L986 206Z', rf = '';
-    rf += P('M14 216L486 36Q500 29 514 36L986 216', 'none', St(dk(ROOF, .35), 8, .35));
-    rf += P(roof, LG(986, 14, 14, 206, [[0, lt(ROOF, .35)], [.5, ROOF], [1, dk(ROOF, .08)]]));
-    var cid = gid(); D.push('<clipPath id="' + cid + '"><path d="' + roof + '"/></clipPath>');
-    var sc = ''; for (var y = 52, r = 0; y < 214; y += 23, r++) { var d = ''; for (var x = (r % 2) * 16 - 16; x < 1010; x += 32) d += 'M' + x + ' ' + y + 'a16 16 0 0 0 32 0'; sc += P(d, 'none', St(dk(ROOF, .22), 3, .5)); }
-    rf += G('', sc, ' clip-path="url(#' + cid + ')"');
-    rf += P('M520 30L970 198', 'none', St('#FFFFFF', 6, .35));
-    rf += P('M4 214L486 22Q500 14 514 22L996 214', 'none', St('#FFF6EA', 15));
-    g += G('roof', rf);
-    g += Ci(500, 128, 54, '#FFF6EA', St(dk('#FFF6EA', .25), 2.4)) + Ci(500, 128, 44, RG(488, 114, 54, [[0, '#5C6BC0'], [1, '#283593']]));
-    g += '<g class="moon"><circle cx="492" cy="132" r="22" fill="#FFE07A"/><circle cx="503" cy="124" r="19.5" fill="#3343A7"/></g>';
-    g += G('stars', sparkle(519, 147, 6, '#FFF3B0') + sparkle(479, 106, 4.5, '#FFF3B0') + sparkle(522, 110, 3.6, '#FFF3B0'));
-    g += bush(46, 702, 1) + bush(954, 702, -1);
-    return svg('0 0 1000 720', g, 'frame', ' preserveAspectRatio="none"');
-  }
-  // the light on the rooms: shade under the eaves and on the left wall, the sun from the right; at dusk
-  // a warm lamp in each room. Three groups, faded by #home[data-time].
-  function houseLight(roomPos) {
-    begin(); var day = '', dusk = '', night = '';
-    for (var k in roomPos) {
-      var x = roomPos[k][0], y = roomPos[k][1], w = 280, h = 206;
-      day += Rc(x, y, w, 62, 0, LG(0, y, 0, y + 62, [[0, '#3A1E14', .3], [1, '#3A1E14', 0]])) + Rc(x, y, 84, h, 0, LG(x, 0, x + 84, 0, [[0, '#3A1E14', .15], [1, '#3A1E14', 0]])) + Rc(x, y + h - 22, w, 22, 0, LG(0, y + h, 0, y + h - 22, [[0, '#3A1E14', .12], [1, '#3A1E14', 0]])) + Rc(x, y, w, h, 0, RG(x + w, y, w * .9, [[0, '#FFF6DC', .22], [1, '#FFF6DC', 0]]));
-      var lamp = Rc(x, y, w, h, 0, RG(x + w * .5, y + h * .32, w * .62, [[0, '#FFE2A0', .55], [.55, '#FFD58A', .18], [1, '#FFD58A', 0]], .85));
-      dusk += Rc(x, y, w, h, 0, '#272657', Op(.12)) + lamp;
-      night += Rc(x, y, w, h, 0, '#1B1A45', Op(.14)) + lamp + lamp;
-    }
-    day += Rc(50, 206, 900, 52, 0, LG(0, 206, 0, 258, [[0, '#3A1E14', .26], [1, '#3A1E14', 0]]));
-    var win = glow(500, 128, 120, 120, '#FFE7A6', .7);
-    return svg('0 0 1000 720', G('t-day', day) + G('t-dusk', dusk + win) + G('t-night', night + win), 'light', ' preserveAspectRatio="none"');
-  }
-
-  // ---------- where everything stands (world px) ----------
-  var LAY = {
-    land: { w: 1180, h: 820, house: [494, 179, .643], girl: [290, 742, 370], lulu: [462, 792, .62], hello: [205, 76], sun: [1062, 96], clouds: [[300, 118, 1.15], [640, 72, .72], [1012, 236, .62]],
-      porch: [526, 300], game: [112, 524, 1], works: [920, 716, .95], album: [1046, 746, 1], lawn: 560, grass: 640, horizon: 470,
-      path: [[610, 794, 64, 18], [572, 744, 54, 15], [548, 703, 45, 13], [530, 668, 37, 11], [516, 640, 30, 9], [500, 617, 26, 7.5]], stone: [462, 794], tree: [96, 706, .9] },
-    port: { w: 820, h: 1180, house: [150, 300, .62], girl: [250, 1090, 380], lulu: [440, 1150, .62], hello: [410, 210], sun: [700, 96], clouds: [[190, 118, .9], [500, 64, .6]],
-      porch: [181, 417], game: [700, 860, 1], works: [560, 1004, .95], album: [700, 1084, 1], lawn: 690, grass: 760, horizon: 640,
-      path: [[318, 1150, 62, 18], [292, 1060, 54, 15], [262, 975, 46, 13], [226, 895, 40, 11], [190, 828, 33, 9.5], [160, 772, 27, 8], [140, 735, 22, 6.5]], stone: [440, 1152], post: [700, 990] },
-    // a phone standing up: the house fills the width, the lawn below is deep enough for a big girl
-    tall: { w: 660, h: 1340, house: [78, 236, .565], girl: [190, 1222, 505], lulu: [430, 1272, .7], hello: [330, 150], sun: [565, 82], clouds: [[120, 100, .8], [400, 56, .55]],
-      porch: [106, 342], game: [560, 820, 1], works: [430, 1010, .95], album: [575, 1140, 1], lawn: 590, grass: 655, horizon: 533,
-      path: [[330, 1300, 60, 17], [296, 1214, 53, 15], [258, 1134, 46, 13], [214, 1060, 40, 11], [168, 992, 34, 9.5], [126, 930, 29, 8], [92, 876, 25, 7], [68, 830, 21, 6], [54, 790, 17, 5.5], [48, 756, 14, 5], [50, 728, 12, 4.5]], stone: [430, 1274], post: [560, 950] },
-    // a phone lying down (and very wide windows): the house takes most of the height
-    wide: { w: 1476, h: 720, house: [540, 120, .7], girl: [315, 704, 360], lulu: [452, 716, .56], hello: [240, 64], sun: [1390, 80], clouds: [[420, 90, .9], [800, 50, .6], [1180, 70, .55]],
-      porch: [575, 252], game: [118, 420, .95], works: [1290, 540, .95], album: [1404, 644, 1], lawn: 540, grass: 622, horizon: 454,
-      path: [[590, 712, 54, 15], [562, 676, 44, 12], [540, 648, 36, 10], [524, 626, 29, 8]], stone: [452, 718], tree: [92, 690, .78] }
-  };
-  function sky(o) {
-    begin(); var L = LAY[o], W = L.w, X0 = -1600, X1 = W + 1600, Y0 = -1600, hz = L.horizon + 90;
-    var g = '';
-    g += G('t-day', Rc(X0, Y0, X1 - X0, hz - Y0 + 400, 0, LG(0, 0, 0, hz, [[0, '#A9D6F3'], [.6, '#DCEFF5'], [1, '#FFF1DC']])) + glow(L.sun[0], L.sun[1], 260, 260, '#FFF4C6', .95));
-    var dz = Rc(X0, Y0, X1 - X0, hz - Y0 + 400, 0, LG(0, 0, 0, hz, [[0, '#6F78C4'], [.55, '#C99BC6'], [1, '#FFC9A0']])) + glow(W * .84, L.horizon, 300, 220, '#FFB36B', .75) + Ci(W * .84, L.horizon + 8, 48, '#FFB87A', Op(.95));
-    g += G('t-dusk', dz);
-    var nt = Rc(X0, Y0, X1 - X0, hz - Y0 + 400, 0, LG(0, 0, 0, hz, [[0, '#1E2357'], [.6, '#38397A'], [1, '#6B5C98']])) + glow(L.sun[0] - 20, L.sun[1] + 16, 150, 150, '#FFF1B8', .35) + Ci(L.sun[0] - 20, L.sun[1] + 16, 40, '#FFF0B0') + Ci(L.sun[0] - 2, L.sun[1] + 4, 36, '#262A5F');
-    var r = RNG(90); for (var i = 0; i < 46; i++) nt += sparkle(-300 + r() * (W + 600), 20 + r() * (L.horizon - 160), 2 + r() * 4, '#FFF6D8', .4 + r() * .5);
-    g += G('t-night', nt);
-    return svg('0 0 ' + W + ' ' + L.h, g, 'w-sky', ' preserveAspectRatio="none" style="overflow:visible"');
-  }
-  function terrain(o) {
-    begin(); var L = LAY[o], W = L.w, H = L.h, X0 = -1600, X1 = W + 1600, g = '';
-    g += P(hills(X0, X1, L.horizon, 26, 40, 3, L.horizon + 200), LG(0, L.horizon - 40, 0, L.horizon + 90, [[0, '#D3ECDD'], [1, '#C2E3CF']]));
-    var hz0 = L.horizon;
-    if (L.tree) g += smallTree(120, hz0 + 50, .55, '#A5D8B7') + smallTree(160, hz0 + 58, .45, '#A5D8B7') + smallTree(W - 30, hz0 + 30, .5, '#A5D8B7');
-    else g += smallTree(60, hz0 + 40, .5, '#A5D8B7') + smallTree(W - 50, hz0 + 30, .45, '#A5D8B7');
-    g += P(hills(X0, X1, L.horizon + 50, 18, 34, 9, L.horizon + 260), LG(0, L.horizon + 20, 0, L.horizon + 130, [[0, '#BDE3C8'], [1, '#ACD9BA']]));
-    g += P('M' + X0 + ' ' + (L.lawn + 6) + 'Q' + (W * .25) + ' ' + (L.lawn - 20) + ' ' + (W * .5) + ' ' + (L.lawn - 8) + 'T' + X1 + ' ' + (L.lawn - 10) + 'L' + X1 + ' ' + (H + 1600) + 'L' + X0 + ' ' + (H + 1600) + 'Z', LG(0, L.lawn - 15, 0, H, [[0, '#CFF0C6'], [.45, '#ADE0A7'], [1, '#93D296']]));
-    var r = RNG(77); for (var i = 0; i < 60; i++) { var x = -60 + r() * (W + 120), y = L.grass - 40 + r() * (H - L.grass + 60); g += tuft(x, y, .7 + (y - L.grass) / 300, '#86C98F'); }
-    L.path.forEach(function (q) { g += E(q[0] - 3, q[1] + 4, q[2], q[3], '#E2CBA7') + E(q[0], q[1], q[2], q[3], '#F6E8D1') + E(q[0] + q[2] * .2, q[1] - q[3] * .3, q[2] * .45, q[3] * .3, '#fff', Op(.35)); });
-    g += softShadow(L.stone[0] - 4, L.stone[1] + 4, 58, 11, .2) + paint(el(L.stone[0], L.stone[1], 54, 16, 18), '#C7D9C5', { sw: 1.6, ln: '#9DB69A', l: .4 });
-    if (L.tree) g += bigTree(L.tree[0], L.tree[1], L.tree[2], '#79C597');
-    if (L.post) g += softShadow(L.post[0] - 6, L.post[1] + 4, 30, 8, .2) + paint(rr(L.post[0] - 8, L.post[1] - 60, 16, 64, 6), '#B98A63', { sw: 1.8, ln: '#946645' });
-    return svg('0 0 ' + W + ' ' + H, g, 'w-terrain', ' preserveAspectRatio="none" style="overflow:visible"');
-  }
-  function obj(vb, body) { return svg(vb, body, 'w-art', ' style="overflow:visible"'); }
-  return {
-    LAY: LAY,
-    houseFrame: houseFrame, houseLight: houseLight, sky: sky, terrain: terrain,
-    porch: function () { begin(); return obj('-112 120 118 190', porchArt()); },
-    balloons: function () { begin(); return obj('-80 -134 160 250', G('w-sway', balloon(-38, -40, 1, '#7EC8F2', 40, 150) + balloon(38, -34, 1, '#F7A8C4', -36, 144) + balloon(0, -80, 1.08, '#FFD861', 2, 170))); },
-    easel: function () { begin(); return obj('-56 -70 112 152', easelArt()); },
-    book: function () { begin(); return obj('-60 -72 120 146', bookArt()); },
-    key: function () { begin(); return obj('-24 -24 48 48', keyArt()); },
-    sun: function () { begin(); return obj('-60 -60 120 120', sunArt()); },
-    cloud: function () { begin(); return obj('-66 -56 160 106', cloudArt('#FFFFFF', '#E7E4F4')); },
-    crescent: function () { begin(); return obj('-20 -20 40 40', Ci(-2, 2, 15, '#FFD54F', St('#E0A21E', 1.6)) + Ci(6, -4, 13, '#FFFAF2')); },
-    // garden pieces (in house units: a world pixel is ≈1.55 house units on the iPad)
-    flower: function (c, h, k) { return G('', flower(c, h / 1.5, k), ' transform="scale(1.5)"'); },
-    fly: function (c) { return G('', butterfly(c), ' transform="scale(1.05)"'); },
-    stool: function () { return softShadow(-4, 50, 50, 8, .2) + paint(rr(-30, 12, 9, 38, 4), dk('#D9A36F', .15), { sw: 1.4 }) + paint(rr(21, 12, 9, 38, 4), dk('#D9A36F', .15), { sw: 1.4 }) + paint(rr(-40, 0, 80, 16, 6), '#D9A36F', { sw: 2 }); },
-    gardenDefs: function () { var s = D.join(''); return s; },
-    begin: begin,
-    // small drawn effects for the home surprises (no emoji)
-    fxHeart: function () { begin(); return obj('-20 -20 40 40', P('M0 14C-16 2 -20 -6 -14 -12C-9 -17 -3 -14 0 -9C3 -14 9 -17 14 -12C20 -6 16 2 0 14Z', '#F48FB1', St('#C2185B', 2))); },
-    fxStar: function () { begin(); return obj('-20 -20 40 40', P(star4(0, 0, 18, .3), '#FFE07A', St('#E0A21E', 1.4))); },
-    fxFly: function (c) { begin(); return obj('-26 -26 52 52', butterfly(c || '#B39DDB')); },
-    flowerPop: function (c, k) { begin(); return obj('-26 -86 52 92', flower(c, 64, k)); }
-  };
-})();
+const picture = b => new Promise((ok, no) => { const i = new Image(), u = typeof b === 'string' ? b : URL.createObjectURL(b); i.onload = () => { ok(i); if (typeof b !== 'string') setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = no; i.src = u; });

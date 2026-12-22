@@ -1,0 +1,932 @@
+[
+{
+"items": [
+{
+"key": "l_love",
+"say": "أحبِّك يا قَمَر!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_rect",
+"say": "مستطيل",
+"tag": "[cheerful]"
+},
+{
+"key": "w_monkey",
+"say": "القِرد يبي موزة!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_oval",
+"say": "بَيضاوي",
+"tag": "[cheerful]"
+},
+{
+"key": "p_go",
+"say": "لَوّنيه بإصبعِك!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_shapes",
+"say": "الأشكال!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_brush",
+"say": "مَشّطي الشَّعَر!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_half",
+"say": "نُص دائرة",
+"tag": "[cheerful]"
+},
+{
+"key": "e_live",
+"say": "بيعيش معانا هِنا!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_animals",
+"say": "الحيوانات!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_horse",
+"say": "الحصان يبي تفاحة!",
+"tag": "[cheerful]"
+},
+{
+"key": "k_more",
+"say": "كمان وَحدة!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_panda",
+"say": "الباندا يبي خيزران!",
+"tag": "[cheerful]"
+},
+{
+"key": "k_layer",
+"say": "حُطّي الكيكة!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_frog",
+"say": "الضفدع يبي ورقة شجر!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_duck",
+"say": "البطة تبي خبز!",
+"tag": "[cheerful]"
+},
+{
+"key": "k_candle",
+"say": "حُطّي الشموع ونعِدّها!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_water",
+"say": "صُبّي المويَة!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_unicorn",
+"say": "الحصان السحري يبي تفاحة!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_bear",
+"say": "الدُّب يبي عسل!",
+"tag": "[cheerful]"
+},
+{
+"key": "h_go",
+"say": "حُطّي كل شَكل في مَكانه!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_cat",
+"say": "القطة تبي سمكة!",
+"tag": "[cheerful]"
+}
+],
+"prompt": "[cheerful] أحبِّك يا قَمَر!\n\n[cheerful] مستطيل\n\n[cheerful] القِرد يبي موزة!\n\n[cheerful] بَيضاوي\n\n[cheerful] لَوّنيه بإصبعِك!\n\n[cheerful] الأشكال!\n\n[cheerful] مَشّطي الشَّعَر!\n\n[cheerful] نُص دائرة\n\n[cheerful] بيعيش معانا هِنا!\n\n[cheerful] الحيوانات!\n\n[cheerful] الحصان يبي تفاحة!\n\n[cheerful] كمان وَحدة!\n\n[cheerful] الباندا يبي خيزران!\n\n[cheerful] حُطّي الكيكة!\n\n[cheerful] الضفدع يبي ورقة شجر!\n\n[cheerful] البطة تبي خبز!\n\n[cheerful] حُطّي الشموع ونعِدّها!\n\n[cheerful] صُبّي المويَة!\n\n[cheerful] الحصان السحري يبي تفاحة!\n\n[cheerful] الدُّب يبي عسل!\n\n[cheerful] حُطّي كل شَكل في مَكانه!\n\n[cheerful] القطة تبي سمكة!"
+},
+{
+"items": [
+{
+"key": "w_rabbit",
+"say": "الأرنب يبي جزرة!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_cake",
+"say": "الكيكة!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_fox",
+"say": "الثعلب يبي سمكة!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_paint",
+"say": "التلوين!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_soap",
+"say": "حُكّي بالصّابون!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_ducks",
+"say": "البَطّات!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_hair",
+"say": "اِختاري تَسريحة!",
+"tag": "[cheerful]"
+},
+{
+"key": "d_num",
+"say": "هذا رَقَم",
+"tag": "[cheerful]"
+},
+{
+"key": "w_cow",
+"say": "البَقَرة تبي عشب!",
+"tag": "[cheerful]"
+},
+{
+"key": "b_count",
+"say": "يلا نعِدّ!",
+"tag": "[cheerful]"
+},
+{
+"key": "a_hungry",
+"say": "جوعانين! أكّليهم!",
+"tag": "[cheerful]"
+},
+{
+"key": "e_tap",
+"say": "دِقّي عليها!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_spin",
+"say": "لِفّي الأرض بإصبعِك!",
+"tag": "[cheerful]"
+},
+{
+"key": "g_go",
+"say": "اِرسمي أي شي!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_giraffe",
+"say": "الزرافة تبي ورق شجر!",
+"tag": "[cheerful]"
+},
+{
+"key": "a_all",
+"say": "كِلّهم شِبعوا!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_go",
+"say": "لَوّني الحَرف بإصبعِك!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_acc",
+"say": "حُطّي الزّينة!",
+"tag": "[cheerful]"
+},
+{
+"key": "d_trace",
+"say": "لَوّني الرَّقَم بإصبعِك!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_dog",
+"say": "الكلب يبي عظمة!",
+"tag": "[cheerful]"
+},
+{
+"key": "m_song",
+"say": "الحين نعزِف أغنية! اِلمسي!",
+"tag": "[cheerful]"
+},
+{
+"key": "k_yum",
+"say": "اِمممم! لَذيذة!",
+"tag": "[cheerful]"
+}
+],
+"prompt": "[cheerful] الأرنب يبي جزرة!\n\n[cheerful] الكيكة!\n\n[cheerful] الثعلب يبي سمكة!\n\n[cheerful] التلوين!\n\n[cheerful] حُكّي بالصّابون!\n\n[cheerful] البَطّات!\n\n[cheerful] اِختاري تَسريحة!\n\n[cheerful] هذا رَقَم\n\n[cheerful] البَقَرة تبي عشب!\n\n[cheerful] يلا نعِدّ!\n\n[cheerful] جوعانين! أكّليهم!\n\n[cheerful] دِقّي عليها!\n\n[cheerful] لِفّي الأرض بإصبعِك!\n\n[cheerful] اِرسمي أي شي!\n\n[cheerful] الزرافة تبي ورق شجر!\n\n[cheerful] كِلّهم شِبعوا!\n\n[cheerful] لَوّني الحَرف بإصبعِك!\n\n[cheerful] حُطّي الزّينة!\n\n[cheerful] لَوّني الرَّقَم بإصبعِك!\n\n[cheerful] الكلب يبي عظمة!\n\n[cheerful] الحين نعزِف أغنية! اِلمسي!\n\n[cheerful] اِمممم! لَذيذة!"
+},
+{
+"items": [
+{
+"key": "w_elephant",
+"say": "الفيل يبي تفاحة!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_letters",
+"say": "الحروف!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_camel",
+"say": "الجَمَل يبي عشب!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_salon",
+"say": "الصالون!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_dry",
+"say": "نَشّفي الشَّعَر!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_music",
+"say": "الموسيقى!",
+"tag": "[cheerful]"
+},
+{
+"key": "hi2",
+"say": "هَلا بأحلى قَمَر!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_balloons",
+"say": "البالونات!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_chick",
+"say": "الكَتكوت يبي ذرة!",
+"tag": "[cheerful]"
+},
+{
+"key": "hi1",
+"say": "هَلا قَمَر!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_penguin",
+"say": "البَطريق يبي سمكة!",
+"tag": "[cheerful]"
+},
+{
+"key": "pl_draw",
+"say": "الرسم السحري!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_touch",
+"say": "اِلمسي اللي يِعجبِك!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_lion",
+"say": "الأسد يبي لحم!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_dino",
+"say": "الديناصور يبي ورق شجر!",
+"tag": "[cheerful]"
+},
+{
+"key": "k_cream",
+"say": "صُبّي الكريمة!",
+"tag": "[cheerful]"
+},
+{
+"key": "m_go",
+"say": "اِلمسي الألوان واعزِفي!",
+"tag": "[cheerful]"
+},
+{
+"key": "l_meow",
+"say": "مياو! أنا لولو!",
+"tag": "[cheerful]"
+},
+{
+"key": "k_top",
+"say": "زَيّنيها! اِلمسي الكيكة!",
+"tag": "[cheerful]"
+},
+{
+"key": "w_sheep",
+"say": "الخروف يبي عشب!",
+"tag": "[cheerful]"
+},
+{
+"key": "d_go",
+"say": "اِلمسي البَطّة، تنُط في المويَة!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_dress",
+"say": "اِختاري فُستان!",
+"tag": "[cheerful]"
+}
+],
+"prompt": "[cheerful] الفيل يبي تفاحة!\n\n[cheerful] الحروف!\n\n[cheerful] الجَمَل يبي عشب!\n\n[cheerful] الصالون!\n\n[cheerful] نَشّفي الشَّعَر!\n\n[cheerful] الموسيقى!\n\n[cheerful] هَلا بأحلى قَمَر!\n\n[cheerful] البالونات!\n\n[cheerful] الكَتكوت يبي ذرة!\n\n[cheerful] هَلا قَمَر!\n\n[cheerful] البَطريق يبي سمكة!\n\n[cheerful] الرسم السحري!\n\n[cheerful] اِلمسي اللي يِعجبِك!\n\n[cheerful] الأسد يبي لحم!\n\n[cheerful] الديناصور يبي ورق شجر!\n\n[cheerful] صُبّي الكريمة!\n\n[cheerful] اِلمسي الألوان واعزِفي!\n\n[cheerful] مياو! أنا لولو!\n\n[cheerful] زَيّنيها! اِلمسي الكيكة!\n\n[cheerful] الخروف يبي عشب!\n\n[cheerful] اِلمسي البَطّة، تنُط في المويَة!\n\n[cheerful] اِختاري فُستان!"
+},
+{
+"items": [
+{
+"key": "d7",
+"say": "سبع بَطّات!",
+"tag": "[excited]"
+},
+{
+"key": "h_house",
+"say": "بيت!",
+"tag": "[excited]"
+},
+{
+"key": "ok6",
+"say": "الله! رهيبة!",
+"tag": "[excited]"
+},
+{
+"key": "h_flower",
+"say": "وردة!",
+"tag": "[excited]"
+},
+{
+"key": "d8",
+"say": "ثمان بَطّات!",
+"tag": "[excited]"
+},
+{
+"key": "n_dog",
+"say": "الكلب!",
+"tag": "[excited]"
+},
+{
+"key": "ok2",
+"say": "واو! حلو مرة!",
+"tag": "[excited]"
+},
+{
+"key": "n_duck",
+"say": "البطة!",
+"tag": "[excited]"
+},
+{
+"key": "p_live",
+"say": "واو! صار حَي!",
+"tag": "[excited]"
+},
+{
+"key": "h_car",
+"say": "سيارة!",
+"tag": "[excited]"
+},
+{
+"key": "go_cake",
+"say": "يلا نسوي كيكة!",
+"tag": "[excited]"
+},
+{
+"key": "n_rabbit",
+"say": "الأرنب!",
+"tag": "[excited]"
+},
+{
+"key": "b_yellow",
+"say": "فَرقعي الأصفر!",
+"tag": "[excited]"
+},
+{
+"key": "n_monkey",
+"say": "القِرد!",
+"tag": "[excited]"
+},
+{
+"key": "n_unicorn",
+"say": "الحصان السحري!",
+"tag": "[excited]"
+},
+{
+"key": "n_horse",
+"say": "الحصان!",
+"tag": "[excited]"
+},
+{
+"key": "b_purple",
+"say": "فَرقعي البنفسجي!",
+"tag": "[excited]"
+},
+{
+"key": "n_camel",
+"say": "الجَمَل!",
+"tag": "[excited]"
+},
+{
+"key": "go_ducks",
+"say": "يلا نسبّح البطات!",
+"tag": "[excited]"
+},
+{
+"key": "go_music",
+"say": "يلا نعزف!",
+"tag": "[excited]"
+},
+{
+"key": "b_go",
+"say": "فَرقعي البالونات!",
+"tag": "[excited]"
+},
+{
+"key": "n_penguin",
+"say": "البَطريق!",
+"tag": "[excited]"
+},
+{
+"key": "go_shapes",
+"say": "يلا نركّب الأشكال!",
+"tag": "[excited]"
+},
+{
+"key": "ok7",
+"say": "إنتي بطلة!",
+"tag": "[excited]"
+},
+{
+"key": "go_balloons",
+"say": "يلا نفرقع البالونات!",
+"tag": "[excited]"
+},
+{
+"key": "h_snow",
+"say": "رجل الثلج!",
+"tag": "[excited]"
+},
+{
+"key": "p_wand",
+"say": "اِلمسي العصا السِّحرية!",
+"tag": "[excited]"
+},
+{
+"key": "ok8",
+"say": "برافو عليك!",
+"tag": "[excited]"
+}
+],
+"prompt": "[excited] سبع بَطّات!\n\n[excited] بيت!\n\n[excited] الله! رهيبة!\n\n[excited] وردة!\n\n[excited] ثمان بَطّات!\n\n[excited] الكلب!\n\n[excited] واو! حلو مرة!\n\n[excited] البطة!\n\n[excited] واو! صار حَي!\n\n[excited] سيارة!\n\n[excited] يلا نسوي كيكة!\n\n[excited] الأرنب!\n\n[excited] فَرقعي الأصفر!\n\n[excited] القِرد!\n\n[excited] الحصان السحري!\n\n[excited] الحصان!\n\n[excited] فَرقعي البنفسجي!\n\n[excited] الجَمَل!\n\n[excited] يلا نسبّح البطات!\n\n[excited] يلا نعزف!\n\n[excited] فَرقعي البالونات!\n\n[excited] البَطريق!\n\n[excited] يلا نركّب الأشكال!\n\n[excited] إنتي بطلة!\n\n[excited] يلا نفرقع البالونات!\n\n[excited] رجل الثلج!\n\n[excited] اِلمسي العصا السِّحرية!\n\n[excited] برافو عليك!"
+},
+{
+"items": [
+{
+"key": "d9",
+"say": "تسع بَطّات!",
+"tag": "[excited]"
+},
+{
+"key": "h_fish",
+"say": "سمكة!",
+"tag": "[excited]"
+},
+{
+"key": "d3",
+"say": "ثلاث بَطّات!",
+"tag": "[excited]"
+},
+{
+"key": "h_boat",
+"say": "قارب!",
+"tag": "[excited]"
+},
+{
+"key": "k_eat",
+"say": "يلا ناكِلها!",
+"tag": "[excited]"
+},
+{
+"key": "n_lion",
+"say": "الأسد!",
+"tag": "[excited]"
+},
+{
+"key": "ok3",
+"say": "يا سلام عليك!",
+"tag": "[excited]"
+},
+{
+"key": "n_cat",
+"say": "القطة!",
+"tag": "[excited]"
+},
+{
+"key": "g_look",
+"say": "شوفيها تِرقص!",
+"tag": "[excited]"
+},
+{
+"key": "h_fly",
+"say": "فراشة!",
+"tag": "[excited]"
+},
+{
+"key": "b_red",
+"say": "فَرقعي الأحمر!",
+"tag": "[excited]"
+},
+{
+"key": "n_bear",
+"say": "الدُّب!",
+"tag": "[excited]"
+},
+{
+"key": "b_green",
+"say": "فَرقعي الأخضر!",
+"tag": "[excited]"
+},
+{
+"key": "n_frog",
+"say": "الضفدع!",
+"tag": "[excited]"
+},
+{
+"key": "s_photo",
+"say": "اِبتسمي! صورة!",
+"tag": "[excited]"
+},
+{
+"key": "n_giraffe",
+"say": "الزرافة!",
+"tag": "[excited]"
+},
+{
+"key": "s_done",
+"say": "واو! أحلى أميرة!",
+"tag": "[excited]"
+},
+{
+"key": "d2",
+"say": "بَطّتين!",
+"tag": "[excited]"
+},
+{
+"key": "go_letters",
+"say": "يلا نلوّن الحروف!",
+"tag": "[excited]"
+},
+{
+"key": "n_cow",
+"say": "البَقَرة!",
+"tag": "[excited]"
+},
+{
+"key": "k_blow",
+"say": "يلا طَفّي الشموع!",
+"tag": "[excited]"
+},
+{
+"key": "go_paint",
+"say": "يلا نلوّن!",
+"tag": "[excited]"
+},
+{
+"key": "go_salon",
+"say": "يلا نتروّش ونتجمّل!",
+"tag": "[excited]"
+},
+{
+"key": "n_dino",
+"say": "الديناصور!",
+"tag": "[excited]"
+},
+{
+"key": "go_animals",
+"say": "يلا نلعب مع الحيوانات!",
+"tag": "[excited]"
+},
+{
+"key": "e_egg",
+"say": "شوفي! بيضة!",
+"tag": "[excited]"
+},
+{
+"key": "go_draw",
+"say": "ارسمي، ورسمتك تصير حيّة!",
+"tag": "[excited]"
+},
+{
+"key": "d1",
+"say": "بَطّة وحدة!",
+"tag": "[excited]"
+}
+],
+"prompt": "[excited] تسع بَطّات!\n\n[excited] سمكة!\n\n[excited] ثلاث بَطّات!\n\n[excited] قارب!\n\n[excited] يلا ناكِلها!\n\n[excited] الأسد!\n\n[excited] يا سلام عليك!\n\n[excited] القطة!\n\n[excited] شوفيها تِرقص!\n\n[excited] فراشة!\n\n[excited] فَرقعي الأحمر!\n\n[excited] الدُّب!\n\n[excited] فَرقعي الأخضر!\n\n[excited] الضفدع!\n\n[excited] اِبتسمي! صورة!\n\n[excited] الزرافة!\n\n[excited] واو! أحلى أميرة!\n\n[excited] بَطّتين!\n\n[excited] يلا نلوّن الحروف!\n\n[excited] البَقَرة!\n\n[excited] يلا طَفّي الشموع!\n\n[excited] يلا نلوّن!\n\n[excited] يلا نتروّش ونتجمّل!\n\n[excited] الديناصور!\n\n[excited] يلا نلعب مع الحيوانات!\n\n[excited] شوفي! بيضة!\n\n[excited] ارسمي، ورسمتك تصير حيّة!\n\n[excited] بَطّة وحدة!"
+},
+{
+"items": [
+{
+"key": "d10",
+"say": "عشر بَطّات!",
+"tag": "[excited]"
+},
+{
+"key": "h_train",
+"say": "قطار!",
+"tag": "[excited]"
+},
+{
+"key": "d4",
+"say": "أربع بَطّات!",
+"tag": "[excited]"
+},
+{
+"key": "ok1",
+"say": "شاطرة!",
+"tag": "[excited]"
+},
+{
+"key": "w_rain",
+"say": "مَطَر! مَطَر!",
+"tag": "[excited]"
+},
+{
+"key": "n_elephant",
+"say": "الفيل!",
+"tag": "[excited]"
+},
+{
+"key": "a_yum",
+"say": "يَمّي! لَذيذ!",
+"tag": "[excited]"
+},
+{
+"key": "h_rocket",
+"say": "صاروخ!",
+"tag": "[excited]"
+},
+{
+"key": "n_doodle",
+"say": "هَذي رَسمتِك!",
+"tag": "[excited]"
+},
+{
+"key": "ok4",
+"say": "ممتازة!",
+"tag": "[excited]"
+},
+{
+"key": "b_blue",
+"say": "فَرقعي الأزرق!",
+"tag": "[excited]"
+},
+{
+"key": "n_sheep",
+"say": "الخروف!",
+"tag": "[excited]"
+},
+{
+"key": "b_pink",
+"say": "فَرقعي الوردي!",
+"tag": "[excited]"
+},
+{
+"key": "n_fox",
+"say": "الثعلب!",
+"tag": "[excited]"
+},
+{
+"key": "u_done",
+"say": "خَلّصنا! شاطرة!",
+"tag": "[excited]"
+},
+{
+"key": "n_panda",
+"say": "الباندا!",
+"tag": "[excited]"
+},
+{
+"key": "m_wow",
+"say": "يا سلام! عازِفة!",
+"tag": "[excited]"
+},
+{
+"key": "h_ice",
+"say": "آيسكريم!",
+"tag": "[excited]"
+},
+{
+"key": "b_orange",
+"say": "فَرقعي البرتقالي!",
+"tag": "[excited]"
+},
+{
+"key": "n_chick",
+"say": "الكَتكوت!",
+"tag": "[excited]"
+},
+{
+"key": "t_name",
+"say": "هذا اسمِك! قَمَر!",
+"tag": "[excited]"
+},
+{
+"key": "e_new",
+"say": "صديق جديد!",
+"tag": "[excited]"
+},
+{
+"key": "g_live",
+"say": "رَسمتِك صارت حَيّة!",
+"tag": "[excited]"
+},
+{
+"key": "d6",
+"say": "ست بَطّات!",
+"tag": "[excited]"
+},
+{
+"key": "w_old",
+"say": "هَذي رُسوماتِك الحلوة!",
+"tag": "[excited]"
+},
+{
+"key": "ok5",
+"say": "كفو يا قمر!",
+"tag": "[excited]"
+},
+{
+"key": "b_big",
+"say": "بالونة كبيييرة! اِضغطي عليها!",
+"tag": "[excited]"
+},
+{
+"key": "d5",
+"say": "خمس بَطّات!",
+"tag": "[excited]"
+}
+],
+"prompt": "[excited] عشر بَطّات!\n\n[excited] قطار!\n\n[excited] أربع بَطّات!\n\n[excited] شاطرة!\n\n[excited] مَطَر! مَطَر!\n\n[excited] الفيل!\n\n[excited] يَمّي! لَذيذ!\n\n[excited] صاروخ!\n\n[excited] هَذي رَسمتِك!\n\n[excited] ممتازة!\n\n[excited] فَرقعي الأزرق!\n\n[excited] الخروف!\n\n[excited] فَرقعي الوردي!\n\n[excited] الثعلب!\n\n[excited] خَلّصنا! شاطرة!\n\n[excited] الباندا!\n\n[excited] يا سلام! عازِفة!\n\n[excited] آيسكريم!\n\n[excited] فَرقعي البرتقالي!\n\n[excited] الكَتكوت!\n\n[excited] هذا اسمِك! قَمَر!\n\n[excited] صديق جديد!\n\n[excited] رَسمتِك صارت حَيّة!\n\n[excited] ست بَطّات!\n\n[excited] هَذي رُسوماتِك الحلوة!\n\n[excited] كفو يا قمر!\n\n[excited] بالونة كبيييرة! اِضغطي عليها!\n\n[excited] خمس بَطّات!"
+},
+{
+"items": [
+{
+"key": "p_who",
+"say": "مين تلَوّنين؟",
+"tag": "[curious]"
+},
+{
+"key": "w_where",
+"say": "وين نروح؟",
+"tag": "[curious]"
+},
+{
+"key": "a_who",
+"say": "مين مِتخبّي هِنا؟",
+"tag": "[curious]"
+},
+{
+"key": "h_where",
+"say": "وين مَكانه؟",
+"tag": "[curious]"
+},
+{
+"key": "a_find",
+"say": "وين راحوا؟ دَوّري عليهم!",
+"tag": "[curious]"
+},
+{
+"key": "l_tickle",
+"say": "هههه! دَغدَغتيني!",
+"tag": "[giggles]"
+},
+{
+"key": "s_mud",
+"say": "يوووه! طين! يلا نِتروّش!",
+"tag": "[playful]"
+},
+{
+"key": "a_no",
+"say": "لا لا! مو هذا!",
+"tag": "[playful]"
+},
+{
+"key": "z_star",
+"say": "اِلمسي النجوم.",
+"tag": "[softly]"
+},
+{
+"key": "pl_bed",
+"say": "النوم…",
+"tag": "[softly]"
+},
+{
+"key": "z_time",
+"say": "صار وَقت النوم.",
+"tag": "[softly]"
+},
+{
+"key": "z_light",
+"say": "طَفّي النّور.",
+"tag": "[softly]"
+},
+{
+"key": "z_cover",
+"say": "غَطّيهم بالبَطّانِيَّة.",
+"tag": "[softly]"
+},
+{
+"key": "go_bed",
+"say": "تعالي ننوّمهم.",
+"tag": "[softly]"
+},
+{
+"key": "z_night",
+"say": "تِصبحين على خير يا قَمَر.",
+"tag": "[softly]"
+},
+{
+"key": "z_shh",
+"say": "شششش… ناموا.",
+"tag": "[whispers]"
+}
+],
+"prompt": "[curious] مين تلَوّنين؟\n\n[curious] وين نروح؟\n\n[curious] مين مِتخبّي هِنا؟\n\n[curious] وين مَكانه؟\n\n[curious] وين راحوا؟ دَوّري عليهم!\n\n[giggles] هههه! دَغدَغتيني!\n\n[playful] يوووه! طين! يلا نِتروّش!\n\n[playful] لا لا! مو هذا!\n\n[softly] اِلمسي النجوم.\n\n[softly] النوم…\n\n[softly] صار وَقت النوم.\n\n[softly] طَفّي النّور.\n\n[softly] غَطّيهم بالبَطّانِيَّة.\n\n[softly] تعالي ننوّمهم.\n\n[softly] تِصبحين على خير يا قَمَر.\n\n[whispers] شششش… ناموا."
+},
+{
+"items": [
+{
+"key": "W14",
+"say": "ضِفدَع.",
+"tag": "[clearly]"
+},
+{
+"key": "W18",
+"say": "غَيمة.",
+"tag": "[clearly]"
+},
+{
+"key": "L15",
+"say": "الطّاء.",
+"tag": "[clearly]"
+},
+{
+"key": "L16",
+"say": "الظّاء.",
+"tag": "[clearly]"
+},
+{
+"key": "n9",
+"say": "تِسعة.",
+"tag": "[clearly]"
+},
+{
+"key": "n3",
+"say": "ثَلاثة.",
+"tag": "[clearly]"
+},
+{
+"key": "W16",
+"say": "ظَرف.",
+"tag": "[clearly]"
+},
+{
+"key": "n8",
+"say": "ثَمانية.",
+"tag": "[clearly]"
+},
+{
+"key": "L3",
+"say": "الثّاء.",
+"tag": "[clearly]"
+},
+{
+"key": "W23",
+"say": "مَوزة.",
+"tag": "[clearly]"
+},
+{
+"key": "W3",
+"say": "ثَعلب.",
+"tag": "[clearly]"
+},
+{
+"key": "W5",
+"say": "حِصان.",
+"tag": "[clearly]"
+}
+],
+"prompt": "[clearly] ضِفدَع.\n\n[clearly] غَيمة.\n\n[clearly] الطّاء.\n\n[clearly] الظّاء.\n\n[clearly] تِسعة.\n\n[clearly] ثَلاثة.\n\n[clearly] ظَرف.\n\n[clearly] ثَمانية.\n\n[clearly] الثّاء.\n\n[clearly] مَوزة.\n\n[clearly] ثَعلب.\n\n[clearly] حِصان."
+}
+]
