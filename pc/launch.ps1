@@ -11,8 +11,14 @@ $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$en
 $url = 'file:///' + ($dir -replace '\\', '/') + '/index.html'
 function App { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | ? { $_.CommandLine -like "*$profileDir*" -and $_.CommandLine -notlike '*--type=*' } | Select -First 1 }
 
-# already open? just bring it forward
-if (App) { Start-Process $edge -ArgumentList "--user-data-dir=`"$profileDir`"", "--app=$url"; exit }
+# already open? bring it forward. Still closing from the last time? wait until it is gone
+for ($i = 0; $i -lt 20 -and ($a = App); $i++) {
+  if ((Get-Process -Id $a.ProcessId).MainWindowHandle -ne 0) {
+    if (-not (New-Object -ComObject WScript.Shell).AppActivate([int]$a.ProcessId)) { Start-Process $edge -ArgumentList "--user-data-dir=`"$profileDir`"", "--app=$url" }
+    exit
+  }
+  Start-Sleep -Milliseconds 400
+}
 
 $flags = @("--app=$url", '--start-fullscreen', "--user-data-dir=`"$profileDir`"", '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', '--overscroll-history-navigation=0', '--disable-pinch', '--disable-features=Translate,msEdgeSidebar,msUndersideButton')
 if (Test-Path "$dir\flags.txt") { $flags += (Get-Content "$dir\flags.txt" | ? { $_ -match '^--' }) }
