@@ -46,7 +46,7 @@ export const renderNow = () => { if (!E.lost && E.scene) R.render(E.scene.s, cam
 export function setScene(s) { const old = E.scene; E.scene = s; s.s.add(light, light.target); s.frame(); snapCam(); if (s.placed) s.placed(); if (old && !old.keep) old.dispose(); fingers.clear(); }
 // ---------- fingers: many at once, never lost, never a browser gesture. A pen is a finger that also tells how hard it is pressed (pr),
 // whether its other end is on the glass (er) and when the button on its side is pressed (E.onSide).
-export const fingers = new Map(), PEN = { at: -1e4, helper: 0, inv: 0 }; const now = () => performance.now(), pen = e => e.pointerType === 'pen';
+export const fingers = new Map(), PEN = { at: -1e4, held: 0, inv: 0 }; const now = () => performance.now(), pen = e => e.pointerType === 'pen';
 let docked = false; export function bindFingers(el, o = {}) {
   const P = e => ({ x: e.clientX, y: e.clientY, id: e.pointerId, t: E.t, el, pen: pen(e), touch: e.pointerType === 'touch', pr: pen(e) ? clamp(e.pressure || .5, 0, 1) : .5, er: pen(e) && (e.button === 5 || (e.buttons & 32) > 0) });
   const block = e => { if (e.cancelable) e.preventDefault(); }, S = f => { const s = E.scene; if (s) { s.idle = 0; f(s); } }, hover = e => { E.hover = { x: e.clientX, y: e.clientY, t: now(), pen: pen(e), touch: e.pointerType === 'touch', el, er: PEN.inv }; }, side = p => { p.side = 1; if (E.onSide) E.onSide(p); };

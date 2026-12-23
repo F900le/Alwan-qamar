@@ -16,8 +16,8 @@ public static class PenButton {
   [DllImport("user32.dll")] static extern IntPtr DispatchMessageW(ref MSG m);
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandleW(string n);
   [DllImport("hid.dll")] static extern int HidP_GetUsages(int type, ushort page, ushort link, [Out] ushort[] list, ref uint n, byte[] prep, byte[] rep, uint len);
-  public static volatile int Presses = 0, End = 0, Error = 0; public static string Seen = "";
-  static int side = 0; static WndProc keep; static Dictionary<IntPtr, byte[]> prep = new Dictionary<IntPtr, byte[]>(); static HashSet<string> seen = new HashSet<string>();
+  public static volatile int Presses = 0, Held = 0, End = 0, Error = 0; public static string Seen = "";
+  static WndProc keep; static Dictionary<IntPtr, byte[]> prep = new Dictionary<IntPtr, byte[]>(); static HashSet<string> seen = new HashSet<string>();
   public static void Start() { var t = new Thread(Run); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start(); }
   static void Run() {
     keep = Proc; var c = new WC(); c.proc = keep; c.inst = GetModuleHandleW(null); c.name = "QamarPenButton"; RegisterClassW(ref c);
@@ -35,6 +35,6 @@ public static class PenButton {
   static void Take(byte[] pd, byte[] r) {
     var u = new ushort[32]; uint n = 32; if (HidP_GetUsages(0, 0x0D, 0, u, ref n, pd, r, (uint)r.Length) != 0x00110000) return; int bar = 0, end = 0, near = 0; string s = "";
     for (int i = 0; i < n; i++) { s += u[i].ToString("X2") + " "; if (u[i] == 0x44 || u[i] == 0x5A) bar = 1; else if (u[i] == 0x45 || u[i] == 0x3C) end = 1; else if (u[i] == 0x32) near = 1; } // 44, 5A: the side button · 3C, 45: the other end · 32: near the glass
-    if (seen.Count < 40 && seen.Add(s)) Seen += "[" + s.Trim() + "] "; if (bar == 1 && side == 0 && end == 0) Presses++; side = bar; if (near == 1) End = end;
+    if (seen.Count < 40 && seen.Add(s)) Seen += "[" + s.Trim() + "] "; if (bar == 1 && Held == 0 && end == 0) Presses++; Held = bar; if (near == 1) End = end;
   }
 }

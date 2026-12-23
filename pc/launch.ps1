@@ -23,7 +23,7 @@ $castReady = $false; $penReady = $false; $ErrorActionPreference = 'Stop'
 try { Add-Type -Path "$dir\lib\Interop.UIAutomationClient.dll"; try { Add-Type -Path "$dir\lib\QamarCast.dll" } catch { Add-Type -TypeDefinition (Get-Content "$dir\castui.cs" -Raw) -ReferencedAssemblies "$dir\lib\Interop.UIAutomationClient.dll" }; [CastUi]::SetProcessDPIAware() | Out-Null; $castReady = $true } catch {}
 try { try { Add-Type -Path "$dir\lib\QamarPen.dll" } catch { Add-Type -TypeDefinition (Get-Content "$dir\penbutton.cs" -Raw) }; [PenButton]::Start(); $penReady = $true } catch {}
 $ErrorActionPreference = 'SilentlyContinue'
-$casting = $false; $live = New-Object System.Collections.ArrayList; $presses = 0; $end = 0
+$casting = $false; $live = New-Object System.Collections.ArrayList; $presses = 0; $end = 0; $held = 0
 
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 47321)
 $listener.ExclusiveAddressUse = $true
@@ -40,6 +40,7 @@ while ($true) {
   }
   if ($penReady -and $live.Count) {
     $p = [PenButton]::Presses; if ($p -ne $presses) { $presses = $p; Tell "data: side`n`n" }
+    $q = [PenButton]::Held; if ($q -ne $held) { $held = $q; if (-not $q) { Tell "data: free`n`n" } }
     $e = [PenButton]::End; if ($e -ne $end) { $end = $e; if ($e) { Tell "data: end`n`n" } else { Tell "data: tip`n`n" } }
     if (($now - $beat).TotalSeconds -gt 8) { $beat = $now; Tell ":`n`n" }
   } elseif ($penReady) { $presses = [PenButton]::Presses }

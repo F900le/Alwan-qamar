@@ -15,6 +15,7 @@ let shown = ''; function ring(dt) {
   if (h && h.pen) E.lastPen = { x: h.x, y: h.y }; const n = h && E.scene && E.scene.nib ? E.scene.nib(h) : null, k = n ? (n.er ? 'er' : 'on') : ''; if (k !== shown) { shown = k; r.className = k; } if (!n) return; const d = Math.max(9, n.d); r.style.width = r.style.height = d + 'px'; r.style.transform = `translate(${h.x - d / 2}px,${h.y - d / 2}px)`; if (n.c) r.style.setProperty('--c', n.c);
 }
 // On the laptop a small helper starts with the game (pc/launch.ps1). It hears the side button also while the pen is in the air, which a page cannot.
+// While it says that the button is held (PEN.held), the page's own news of the same press is not counted again.
 export const HELPER = 'http://127.0.0.1:47321';
-export function initPen() { E.onSide = p => { if (!PEN.helper) side(p); }; loops.push(ring); if (location.protocol !== 'file:' && !/[?&]helper/.test(location.search)) return; if (!window.EventSource) return;
-  const es = new EventSource(HELPER + '/pen'); es.onopen = () => { PEN.helper = 1; }; es.onerror = () => { PEN.helper = 0; }; es.onmessage = e => { const m = e.data; if (m === 'side') { PEN.at = performance.now(); side(); } else if (m === 'end') PEN.inv = 1; else if (m === 'tip') PEN.inv = 0; if (E.hover) E.hover.er = PEN.inv; }; }
+export function initPen() { E.onSide = p => { if (!PEN.held) side(p); }; loops.push(ring); if (location.protocol !== 'file:' && !/[?&]helper/.test(location.search)) return; if (!window.EventSource) return;
+  const es = new EventSource(HELPER + '/pen'); es.onerror = () => { PEN.held = PEN.inv = 0; }; es.onmessage = e => { const m = e.data; if (m === 'side') { PEN.held = 1; PEN.at = performance.now(); side(); } else if (m === 'free') PEN.held = 0; else if (m === 'end') PEN.inv = 1; else if (m === 'tip') PEN.inv = 0; if (E.hover) E.hover.er = PEN.inv; }; }
