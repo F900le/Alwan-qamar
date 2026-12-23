@@ -27,8 +27,15 @@ It builds into one file, `dist/index.html`, with all the models, voices, sounds 
 | الرسم السحري | whatever she draws swells up, gets eyes and feet and walks out |
 | الحروف | colours a big letter; it says its name and what begins with it jumps out. Her own name comes first |
 | الأشكال | puts shapes in their places; what she built drives, flies or swims away |
+| كتاب التلوين | 23 pictures of the same friends with thick lines, and a blank sheet. Thirteen crayons, the rainbow and a colour she copies below; brush, bucket, eraser, shapes, stickers, dropper and *inside the lines* on the left; the neighbour pages, three sizes, undo and the bin on the right; a small coloured picture in the corner. The wand lets the friend out of the page in her colours; the colours of the small picture make a feast |
 
 After a game an egg falls, three knocks open it, and the friend inside stays on the planet. Then the two friends walk on to the next place by themselves.
+
+## The pen
+
+The same in the colouring book, on the magic board and on the white toys (`src/pen.js`): the tip colours, and pressed harder the line is wider; the other end rubs out; the button on the side changes the size (thin, middle, wide), with its name and a picture of it; a ring shows where the tip will land. A tap with a finger pours colour over the whole part, a finger that moves draws, and the hand that rests on the glass does nothing.
+
+On a Windows laptop [`pc/`](pc/) starts the game together with a small helper that hears the side button while the pen is in the air and knows which end is near the glass (Edge 159 no longer tells a page), and that sends the screen to the TV. The TV button is in the grown-ups' corner, behind four digits.
 
 ## Rules it is built on
 
@@ -44,6 +51,8 @@ After a game an egg falls, three knocks open it, and the friend inside stays on 
 src/          engine (one renderer, one clock, fingers), figures, the toy shader, sound, the planet, one file for each game
 bake/         every model is a formula: signed distances → mesh, colours, two bones for each vertex → build/models.bin
               node bake/bake.mjs   (only after changing a model)
+tools/book/   makes the pages of the colouring book out of the models → assets/book.json
+pc/           the installed copy on a Windows laptop: launcher and pen helper
 voice/        lines.json (every sentence), the scripts that cut the recordings and listen to every clip
 assets/       voice (one clip for each line), sfx, music, font
 sound/        where the effects and the music come from; check_sfx.py asks a sound recogniser what each effect is
@@ -65,6 +74,9 @@ They need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path
 | --- | --- |
 | `tests/sound.mjs` | every object in every game: identified by its model, colour or glyph on the screen and compared with the line that was really played (build with `--all` first) |
 | `tests/games.mjs` | plays every game from the first touch to the end; `WH=820x1180 IDS=cake,bed` choose the screen and the games |
+| `tests/pen.mjs` | pressure, the other end, the side button, the resting hand, the tap that pours: in the book, on the board, on the toys |
+| `tests/helper.mjs` | the TV button and its four digits, the side button in the air, the other end by the helper's word |
+| `tests/toddler.mjs` | a very small child who touches everything, for as long as you like |
 | `tests/real.mjs` | a whole visit in real time with real touches: start, planet, a game, the egg, home, close and open again |
 
 Sounds and their makers: [CREDITS.md](CREDITS.md).

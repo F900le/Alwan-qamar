@@ -27,7 +27,8 @@ $casting = $false; $live = New-Object System.Collections.ArrayList; $presses = 0
 
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 47321)
 $listener.ExclusiveAddressUse = $true
-try { $listener.Start() } catch { exit }
+$up = $false; for ($i = 0; $i -lt 40 -and -not $up; $i++) { try { $listener.Start(); $up = $true } catch { Start-Sleep -Milliseconds 300 } } # the helper of the last visit may still be closing
+if (-not $up) { exit }
 $head = "Access-Control-Allow-Origin: *`r`nAccess-Control-Allow-Private-Network: true`r`nAccess-Control-Allow-Local-Network: true`r`nCache-Control: no-store`r`n"
 function Tell($text) { $b = [Text.Encoding]::UTF8.GetBytes($text); foreach ($c in @($live)) { try { $c.GetStream().Write($b, 0, $b.Length) } catch { $live.Remove($c); try { $c.Close() } catch {} } } }
 

@@ -43,7 +43,7 @@ export class Scene {
   dispose() { this.alive = false; this.tw = []; this.tm = []; this.s.traverse(o => { if (o.isMesh) { if (o.userData.own && o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); const u = m.uniforms && m.uniforms.map; if (u && u.value && u.value.dispose) u.value.dispose(); } if (o.isInstancedMesh) o.dispose(); } }); } // the shader programs stay: the next place opens without a hitch
 }
 export const renderNow = () => { if (!E.lost && E.scene) R.render(E.scene.s, cam); };
-export function setScene(s) { const old = E.scene; E.scene = s; s.s.add(light, light.target); s.frame(); snapCam(); if (s.placed) s.placed(); if (old && !old.keep) old.dispose(); fingers.clear(); }
+export function setScene(s) { const old = E.scene; E.scene = s; s.s.add(light, light.target); s.frame(); snapCam(); if (s.placed) s.placed(); if (old && old !== s) old.dispose(); fingers.clear(); }
 // ---------- fingers: many at once, never lost, never a browser gesture. A pen is a finger that also tells how hard it is pressed (pr),
 // whether its other end is on the glass (er) and when the button on its side is pressed (E.onSide). Some browsers (Edge 159) take the other end for the tip: then PEN.inv, told by the helper, knows better.
 export const fingers = new Map(), PEN = { at: -1e4, held: 0, inv: 0 }; const now = () => performance.now(), pen = e => e.pointerType === 'pen';
