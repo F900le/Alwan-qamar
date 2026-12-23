@@ -933,5 +933,124 @@
 }
 ],
 "prompt": "[clearly] ضِفدَع.\n\n[clearly] غَيمة.\n\n[clearly] الطّاء.\n\n[clearly] الظّاء.\n\n[clearly] تِسعة.\n\n[clearly] ثَلاثة.\n\n[clearly] ظَرف.\n\n[clearly] ثَمانية.\n\n[clearly] الثّاء.\n\n[clearly] مَوزة.\n\n[clearly] ثَعلب.\n\n[clearly] حِصان."
+},
+{
+"items": [
+{
+"key": "pl_book",
+"say": "كِتاب التَّلوين!",
+"tag": "[cheerful]"
+},
+{
+"key": "go_book",
+"say": "يلا نلَوّن الصُّوَر!",
+"tag": "[cheerful]"
+},
+{
+"key": "b_pick",
+"say": "اِختاري لون، ولَوّني!",
+"tag": "[cheerful]"
+},
+{
+"key": "b_like",
+"say": "لَوّنيها مثل الصورة الصغيرة!",
+"tag": "[cheerful]"
+},
+{
+"key": "b_win",
+"say": "مَبروك يا قَمَر! لَوّنتيها مثل الصورة!",
+"tag": "[excited]"
+},
+{
+"key": "b_win2",
+"say": "مَبروك قَمّوري! إنتي أشطَر بِنت!",
+"tag": "[excited]"
+},
+{
+"key": "t_brush",
+"say": "الفُرشاة!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_fill",
+"say": "السَّطِل!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_erase",
+"say": "المِمحاة!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_stick",
+"say": "المُلصَقات!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_drop",
+"say": "اِلمسي أي لون!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_undo",
+"say": "رَجَّعناها!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_clear",
+"say": "صَفحة جديدة!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_in",
+"say": "داخِل الخطوط!",
+"tag": "[cheerful]"
+},
+{
+"key": "t_out",
+"say": "اِرسمي وين ما تبين!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_0",
+"say": "خَط رَفيع!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_1",
+"say": "خَط وَسَط!",
+"tag": "[cheerful]"
+},
+{
+"key": "s_2",
+"say": "خَط عَريض!",
+"tag": "[cheerful]"
+},
+{
+"key": "c_lime",
+"say": "أخضَر فاتِح!",
+"tag": "[cheerful]"
+},
+{
+"key": "c_gray",
+"say": "رَمادي!",
+"tag": "[cheerful]"
+},
+{
+"key": "c_skin",
+"say": "بيج!",
+"tag": "[cheerful]"
+},
+{
+"key": "b_more",
+"say": "اِقلبي الصَّفحة!",
+"tag": "[cheerful]"
+},
+{
+"key": "L16",
+"say": "هذا حَرف الظّاء.",
+"tag": "[clearly]"
+}
+]
 }
 ]

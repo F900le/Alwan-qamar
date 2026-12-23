@@ -6,8 +6,8 @@ export const FRIENDS = {
 export const HATCH = ['rabbit', 'dog', 'duck', 'bear', 'cow', 'monkey', 'elephant', 'panda', 'chick', 'lion', 'penguin', 'sheep', 'frog', 'giraffe', 'camel', 'fox', 'horse', 'dino', 'unicorn'];
 export const TINTED = { acc_wings: '#FF9FD6', acc_bow2: '#FF5C9E' };
 export function makeQamar(l = SAVE.look) { const r = new Rig('girl', { eye: { lash: 1, iris: '#8A4B24' }, tail: 0, tint: l.dressC }); r.dress = o => { r.wear(o.hair, 'hair', { tint: o.hairC, gloss: .3 }); r.wear(o.dress, 'dress', { tint: o.dressC, pattern: o.pat || 0, patC: '#ffffff' }); r.meshes.body.material.uniforms.uTint.value.set(o.dressC); r.wear('shoes', 'shoes', { gloss: .5 }); for (const k in r.meshes) if (k.startsWith('acc')) r.wear(null, k); (o.acc || []).forEach(a => r.attach(a, 'acc' + a, a === 'acc_wings' || a === 'acc_neck' ? 'chest' : 'head', { tint: TINTED[a], gloss: .5 })); }; r.dress(l); return r; }
-export const makeLulu = () => new Rig('lulu', { mouth: { cat: 1 }, eye: { iris: '#3E9E78' } });
-export const makeAnimal = (k, o = {}) => k === 'cat' ? makeLulu() : new Rig(k, Object.assign({ mouth: k === 'frog' ? { w: 1.05 } : {} }, o));
+export const makeLulu = (o = {}) => new Rig('lulu', Object.assign({ mouth: { cat: 1 }, eye: { iris: '#3E9E78' } }, o));
+export const makeAnimal = (k, o = {}) => k === 'cat' ? makeLulu(o) : new Rig(k, Object.assign({ mouth: k === 'frog' ? { w: 1.05 } : {} }, o));
 export let doodleMaker = null; export const setDoodleMaker = f => { doodleMaker = f; };
 export function makeFriend(f) { if (f.k === 'doodle') return doodleMaker ? doodleMaker(f) : null; if (!has(f.k)) return null; const r = makeAnimal(f.k, f.p ? { paint: 1 } : {}); if (f.p && r.usePaint) r.usePaint(f); if (f.c) r.meshes.body.material.uniforms.uMul.value.set(f.c); return r; }
 export function addFriend(f) { SAVE.friends.push(Object.assign({ id: Date.now().toString(36), t: Date.now() }, f)); while (SAVE.friends.length > 60) SAVE.friends.shift(); save(true); return SAVE.friends[SAVE.friends.length - 1]; }

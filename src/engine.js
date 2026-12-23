@@ -44,20 +44,32 @@ export class Scene {
 }
 export const renderNow = () => { if (!E.lost && E.scene) R.render(E.scene.s, cam); };
 export function setScene(s) { const old = E.scene; E.scene = s; s.s.add(light, light.target); s.frame(); snapCam(); if (s.placed) s.placed(); if (old && !old.keep) old.dispose(); fingers.clear(); }
-// ---------- fingers: many at once, never lost, never a browser gesture
-export const fingers = new Map();
-function bindFingers(el) {
-  const P = e => ({ x: e.clientX, y: e.clientY, id: e.pointerId, t: E.t });
-  const block = e => { if (e.cancelable) e.preventDefault(); };
-  el.addEventListener('pointerdown', e => { block(e); if (E.onFirst) { const f = E.onFirst; f(e); } try { el.setPointerCapture(e.pointerId); } catch (x) {} const p = P(e); p.x0 = p.lx = p.x; p.y0 = p.ly = p.y; p.dx = p.dy = 0; p.moved = 0; if (E.block || fingers.size > 4) return; fingers.set(e.pointerId, p); if (E.scene) { E.scene.idle = 0; E.scene.down(p); } });
-  el.addEventListener('pointermove', e => { block(e); const p = fingers.get(e.pointerId); if (!p) { E.hover = P(e); return; } const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; const L = evs.length ? evs : [e]; for (const q of L) { p.lx = p.x; p.ly = p.y; p.x = q.clientX; p.y = q.clientY; p.moved = Math.max(p.moved, Math.hypot(p.x - p.x0, p.y - p.y0)); p.dx = p.x - p.lx; p.dy = p.y - p.ly; if (E.scene) { E.scene.idle = 0; E.scene.move(p); } } });
-  const end = e => { const p = fingers.get(e.pointerId); if (!p) return; fingers.delete(e.pointerId); p.tap = p.moved < 24 + Math.min(E.W, E.H) * .012 && E.t - p.t < .7; if (E.scene) E.scene.up(p); if (E.onLift) E.onLift(e); };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); for (const n of ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange', 'contextmenu', 'dblclick', 'selectstart', 'dragstart']) document.addEventListener(n, e => { if (e.target === el || e.target === document.body) block(e); }, { passive: false });
+// ---------- fingers: many at once, never lost, never a browser gesture. A pen is a finger that also tells how hard it is pressed (pr),
+// whether its other end is on the glass (er) and when the button on its side is pressed (E.onSide).
+export const fingers = new Map(), PEN = { at: -1e4, helper: 0, inv: 0 }; const now = () => performance.now(), pen = e => e.pointerType === 'pen';
+let docked = false; export function bindFingers(el, o = {}) {
+  const P = e => ({ x: e.clientX, y: e.clientY, id: e.pointerId, t: E.t, el, pen: pen(e), touch: e.pointerType === 'touch', pr: pen(e) ? clamp(e.pressure || .5, 0, 1) : .5, er: pen(e) && (e.button === 5 || (e.buttons & 32) > 0) });
+  const block = e => { if (e.cancelable) e.preventDefault(); }, S = f => { const s = E.scene; if (s) { s.idle = 0; f(s); } }, hover = e => { E.hover = { x: e.clientX, y: e.clientY, t: now(), pen: pen(e), touch: e.pointerType === 'touch', el, er: PEN.inv }; }, side = p => { p.side = 1; if (E.onSide) E.onSide(p); };
+  el.addEventListener('pointerdown', e => { block(e); if (E.onFirst) { const f = E.onFirst; f(e); } if (pen(e)) { PEN.at = now(); for (const [k, q] of fingers) if (q.touch && q.moved < 30 && E.t - q.t < .8) { fingers.delete(k); S(s => s.lost ? s.lost(q) : s.up(q)); } } else if (e.pointerType === 'touch' && now() - PEN.at < 600) return; // the hand that rests on the glass is not a finger
+    try { el.setPointerCapture(e.pointerId); } catch (x) {} const p = P(e); p.x0 = p.lx = p.x; p.y0 = p.ly = p.y; p.dx = p.dy = 0; p.moved = 0; if (E.block || fingers.size > 4) return; fingers.set(e.pointerId, p); E.hover = null; if (p.pen && (e.button === 2 || (e.buttons & 2))) { side(p); p.wait = 1; S(() => {}); return; } S(s => s.down(p)); });
+  const move = e => { block(e); if (pen(e)) PEN.at = now(); const p = fingers.get(e.pointerId); if (!p) return hover(e); if (p.pen && e.button === 2 && !p.side) side(p); const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; const L = evs.length ? evs : [e]; for (const q of L) { p.lx = p.x; p.ly = p.y; p.x = q.clientX; p.y = q.clientY; if (p.pen && q.pressure) p.pr = q.pressure; p.moved = Math.max(p.moved, Math.hypot(p.x - p.x0, p.y - p.y0)); p.dx = p.x - p.lx; p.dy = p.y - p.ly; if (p.wait) { if (p.moved < 12) continue; p.wait = 0; const { x, y } = p; p.x = p.x0; p.y = p.y0; S(s => s.down(p)); p.lx = p.x; p.ly = p.y; p.x = x; p.y = y; p.dx = x - p.lx; p.dy = y - p.ly; } S(s => s.move(p)); } }; // the side button alone draws nothing; a stroke with it held does
+  const end = e => { if (pen(e)) PEN.at = now(); const p = fingers.get(e.pointerId); if (!p) return; fingers.delete(e.pointerId); p.tap = p.moved < 24 + Math.min(E.W, E.H) * .012 && E.t - p.t < .7; p.gone = e.type === 'pointercancel'; if (!p.wait) S(s => s.up(p)); if (E.onLift) E.onLift(e); };
+  el.addEventListener(o.raw && 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('pointerleave', e => { if (!fingers.has(e.pointerId)) E.hover = null; });
+  for (const n of ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange', 'contextmenu', 'dblclick', 'selectstart', 'dragstart']) el.addEventListener(n, block, { passive: false }); if (docked) return; docked = true;
+  for (const n of ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange', 'contextmenu', 'dblclick', 'selectstart', 'dragstart']) document.addEventListener(n, e => { if (e.target === document.body) block(e); }, { passive: false });
+  document.addEventListener('contextmenu', () => { if (now() - PEN.at < 700 && E.onSide) E.onSide(null); }, true); // some pens send their button this way
 }
 // the closest thing to the finger, with a generous reach for small hands. list: [{p: Vector3 | ()=>Vector3, r: radius in world units}]
 const pj = {}; export function nearest(x, y, list, slack = 1.25, minPx = 46) { let best = null, bd = 1e9; for (const q of list) { if (q.off) continue; const p = typeof q.p === 'function' ? q.p() : q.p; if (!p) continue; project(p, pj); if (pj.z > 1) continue; const r = Math.max(minPx, q.r * pxPerUnit(p)) * slack, d = Math.hypot(pj.x - x, pj.y - y) / r; if (d < 1 && d < bd) { bd = d; best = q; } } return best; }
 // ---------- the clock
-let last = 0, slow = 0, fast = 0; export const loops = [];
-export function tick(dt, draw = true) { E.dt = dt; E.t += dt; E.frame++; LIGHT.uT.value = E.t; if (E.scene) E.scene.step(dt); for (const f of loops) f(dt); placeCam(dt); if (draw && !E.lost) R.render(E.scene.s, cam); }
-export function run() { const f = now => { requestAnimationFrame(f); if (E.manual || E.paused) { last = now; return; } const raw = (now - last) / 1000; last = now; if (raw <= 0) return; const dt = Math.min(raw, .05); tick(dt); // keep it smooth: fewer pixels on a slow device, never fewer frames
-    if (raw < .2) { if (raw > .0235) { slow += raw; fast = 0; } else { fast += raw; slow = Math.max(0, slow - raw * 2); } if (slow > 1.6 && E.dpr > 1) { E.dpr = Math.max(1, E.dpr - .25); slow = 0; resize(); } else if (slow > 3 && E.dpr <= 1 && light.shadow.mapSize.x > 800) { light.shadow.mapSize.set(768, 768); if (light.shadow.map) { light.shadow.map.dispose(); light.shadow.map = null; } slow = 0; } } }; requestAnimationFrame(t => { last = t; f(t); }); }
+let last = 0, slow = 0, cap = 0, avg = 1 / 60, trial = null; export const loops = [];
+export function tick(dt, draw = true) { E.dt = dt; E.t += dt; E.frame++; LIGHT.uT.value = E.t; if (E.scene) E.scene.step(dt); for (const f of loops) f(dt); placeCam(dt); if (draw && !E.lost && !(E.scene.rest && E.scene.rest())) R.render(E.scene.s, cam); }
+const setDpr = d => { E.dpr = d; resize(); };
+// keep it smooth: fewer pixels on a slow device, never fewer frames. When fewer pixels change nothing, it is the browser that holds the pace (a laptop saving its battery), and the picture stays sharp.
+function pace(raw) {
+  if (raw > .2) return; avg += (raw - avg) * .06; if (cap && avg < cap * .7) cap = 0;
+  if (trial) { trial.t += raw; if (trial.t > .3) { trial.s += raw; trial.n++; } if (trial.t > 1.4) { const q = trial; trial = null; slow = 0; if (q.s / q.n > q.was * .82) { cap = q.was; setDpr(q.dpr); } else setDpr(Math.max(1, Math.min(q.dpr - .25, 1.5))); } return; }
+  if (raw > (cap ? cap * 1.45 : .0235)) slow += raw; else slow = Math.max(0, slow - raw * 2);
+  if (slow > 1.6 && E.dpr > 1) { slow = 0; if (E.dpr > 1.3) { trial = { t: 0, s: 0, n: 0, was: avg, dpr: E.dpr }; setDpr(1.2); } else setDpr(1); } else if (slow > 3 && E.dpr <= 1 && light.shadow.mapSize.x > 800) { light.shadow.mapSize.set(768, 768); if (light.shadow.map) { light.shadow.map.dispose(); light.shadow.map = null; } slow = 0; }
+}
+export function run() { const f = t => { requestAnimationFrame(f); if (E.manual || E.paused) { last = t; return; } const raw = (t - last) / 1000; last = t; if (raw <= 0) return; tick(Math.min(raw, .05)); pace(raw); }; requestAnimationFrame(t => { last = t; f(t); }); }

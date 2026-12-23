@@ -1,5 +1,5 @@
 // What is kept between visits, on this device only. Pictures and painted toys go to IndexedDB, the rest to localStorage.
-const K = 'qamar2'; export const SAVE = { v: 1, met: 0, spun: 0, at: 0, friends: [], look: { hair: 'hair_long', hairC: '#6A4026', dress: 'dress_bell', dressC: '#FF86B8', pat: 0, acc: [] }, plays: {}, music: 1, voice: 1, bed: 0, used: 0, day: '', letters: [], gifts: 0 };
+const K = 'qamar2'; export const SAVE = { v: 1, met: 0, spun: 0, at: 0, friends: [], look: { hair: 'hair_long', hairC: '#6A4026', dress: 'dress_bell', dressC: '#FF86B8', pat: 0, acc: [] }, plays: {}, music: 1, voice: 1, bed: 0, used: 0, day: '', letters: [], gifts: 0, size: 1, book: { at: 0, inside: 1, col: 'red', done: {} } };
 export function loadSave() { try { const s = JSON.parse(localStorage.getItem(K) || 'null'); if (s && s.v === 1) for (const k in s) SAVE[k] = s[k]; } catch (e) {} if (!Array.isArray(SAVE.friends)) SAVE.friends = []; return SAVE; }
 let tm = 0; export function save(now) { clearTimeout(tm); const f = () => { try { localStorage.setItem(K, JSON.stringify(SAVE)); } catch (e) {} }; if (now) f(); else tm = setTimeout(f, 150); }
 export const played = id => { SAVE.plays[id] = (SAVE.plays[id] || 0) + 1; save(); return SAVE.plays[id]; };
