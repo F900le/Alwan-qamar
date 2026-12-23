@@ -8,7 +8,7 @@ It builds into one file, `dist/index.html`, with all the models, voices, sounds 
 | --- | --- |
 | Play | https://f900le.github.io/Alwan-qamar/ |
 | Install on the iPad | open that page in Safari → Share → Add to Home Screen. It then opens full screen and works offline |
-| The grown-ups' corner | hold the small key, top left on the planet, for two seconds: play-time limit, music, the first version |
+| The grown-ups' corner | hold the small key, top left on the planet, until its ring is full (a short tap says so): play-time limit, music, the TV on the laptop, the first version |
 | Build | `npm install`, then `node build.mjs` (`--dev`: not minified) |
 | Test | `node tests/shot.mjs tests/sound.mjs` and the others below |
 
