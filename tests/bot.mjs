@@ -1,0 +1,7 @@
+// A small player: finds what can be touched in each game the way a child would, and touches it. Used by the tests.
+export const at = (P, f, ...a) => P.evaluate(([f, a]) => { const s = G.E.scene, pr = v => { const q = v.clone().project(G.camera()); return [Math.round((q.x * .5 + .5) * G.E.W), Math.round((-q.y * .5 + .5) * G.E.H)]; }, V = (x, y, z) => new (s.s.position.constructor)(x, y, z); return new Function('s', 'pr', 'a', 'V', 'G', 'return (' + f + ')')(s, pr, a, V, G); }, [f, a]);
+export const boot = async (open, o) => { const g = await open(Object.assign({ init: `localStorage.setItem('qamar2', JSON.stringify(${JSON.stringify(Object.assign({ v: 1, met: 1, spun: 1, at: 0, friends: [] }, o.save || {}))}))` }, o)); await g.p.evaluate(() => { const s = document.getElementById('start'); s && s.remove(); }); return g; };
+export const enter = async (g, id, opt) => { await g.p.evaluate(([id, opt]) => { G.E.scene.start && G.quiet; return G.go(id, opt || {}); }, [id, opt]); await g.run(.4, false); };
+export const drag = async (g, pts, step = 5) => { const P = g.p; await P.mouse.move(...pts[0]); await P.mouse.down(); await g.run(.03, false); for (const q of pts.slice(1)) { await P.mouse.move(q[0], q[1], { steps: step }); await g.run(.04, false); } await P.mouse.up(); await g.run(.04, false); };
+export const zig = (x0, x1, y0, y1, d = 26) => { const L = []; let k = 0; for (let y = y0; y <= y1; y += d) { L.push([k % 2 ? x1 : x0, y]); k++; } return L; };
+export const montage = null;

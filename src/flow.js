@@ -1,0 +1,10 @@
+// Moving between the planet and the games: a soft circle closes on the screen and opens on the new place.
+import { E, setScene, renderNow } from './engine.js'; import { stopVoice, music, sfx } from './audio.js'; import { SAVE, save, played } from './save.js';
+export const GAMES = {}; let mkWorld = null; export const setWorldMaker = f => { mkWorld = f; }; export const reg = (id, f) => { GAMES[id] = f; };
+let iris = null; const el = () => iris = iris || document.getElementById('iris');
+const COLS = ['#FF9FC4', '#FFC93C', '#7CC8FF', '#9BE08A', '#B99BFF']; let ci = 0;
+export function wipe(mid) { E.block = 1; const i = el(); i.style.setProperty('--c', COLS[ci++ % COLS.length]); i.className = 'shut'; return new Promise(r => { const T = E.manual ? 0 : 480; const f = async () => { await mid(); setTimeout(() => { i.className = 'open'; E.block = 0; r(); setTimeout(() => { if (i.className === 'open') i.className = ''; }, E.manual ? 0 : 620); }, E.manual ? 0 : 60); }; T ? setTimeout(f, T) : f(); }); }
+let busy = 0; export const cur = { id: 'world' };
+export async function go(id, o = {}) { if (busy) return; busy = 1; const home = document.getElementById('home'); if (id !== 'world' && !GAMES[id]) { console.error('no game ' + id); busy = 0; E.block = 0; id = 'world'; }
+  if (GAMES[id] && id !== 'egg') cur.last = id; if (id === 'world' && cur.id !== 'world') o = Object.assign({}, o, { back: cur.last || 'x' }); await wipe(async () => { if (id === 'world' || o.cut) stopVoice(true); let s; try { s = id === 'world' ? mkWorld(o) : new (GAMES[id])(o); } catch (e) { console.error('game ' + id + ' did not open', e && e.stack); id = 'world'; s = mkWorld({}); } cur.id = id; setScene(s); home.classList.toggle('on', id !== 'world' && !o.auto); document.body.classList.toggle('night', !!o.auto); document.body.dataset.at = id; if (id !== 'world') played(id); s.step(0); await s.ready; if (!E.manual) { s.step(.02); renderNow(); } }); busy = 0; E.scene.start(o); }
+export const goHome = () => { if (cur.id === 'world') return; sfx('tap'); go('world', { back: cur.id }); };

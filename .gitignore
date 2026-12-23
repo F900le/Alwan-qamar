@@ -1,13 +1,23 @@
-node_modules/
+node_modules
 __pycache__/
 *.pyc
 .DS_Store
-# voice pipeline working files (signed links, raw takes, intermediate cuts)
-el/raw/
-el/clips/
-el/status*.json
-el/cuts.json
-el/clipmap*.json
-# test output
+# working files of the bake and of the tests
+build/cache/
+build/view.*
 shots/
-dist/wrapped.html
+# voice: raw takes, signed links and cutting logs stay out; the cut lines are in assets/voice
+voice/raw*/
+voice/old_clips/
+voice/*.log
+voice/al_*.json
+voice/takes_*.json
+voice/voices_fixed.json
+# the first version (v1/): the same kind of files
+v1/el/raw/
+v1/el/clips/
+v1/el/status*.json
+v1/el/cuts.json
+v1/el/clipmap*.json
+v1/shots/
+v1/dist/wrapped.html
