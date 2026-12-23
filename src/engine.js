@@ -45,10 +45,10 @@ export class Scene {
 export const renderNow = () => { if (!E.lost && E.scene) R.render(E.scene.s, cam); };
 export function setScene(s) { const old = E.scene; E.scene = s; s.s.add(light, light.target); s.frame(); snapCam(); if (s.placed) s.placed(); if (old && !old.keep) old.dispose(); fingers.clear(); }
 // ---------- fingers: many at once, never lost, never a browser gesture. A pen is a finger that also tells how hard it is pressed (pr),
-// whether its other end is on the glass (er) and when the button on its side is pressed (E.onSide).
+// whether its other end is on the glass (er) and when the button on its side is pressed (E.onSide). Some browsers (Edge 159) take the other end for the tip: then PEN.inv, told by the helper, knows better.
 export const fingers = new Map(), PEN = { at: -1e4, held: 0, inv: 0 }; const now = () => performance.now(), pen = e => e.pointerType === 'pen';
 let docked = false; export function bindFingers(el, o = {}) {
-  const P = e => ({ x: e.clientX, y: e.clientY, id: e.pointerId, t: E.t, el, pen: pen(e), touch: e.pointerType === 'touch', pr: pen(e) ? clamp(e.pressure || .5, 0, 1) : .5, er: pen(e) && (e.button === 5 || (e.buttons & 32) > 0) });
+  const P = e => ({ x: e.clientX, y: e.clientY, id: e.pointerId, t: E.t, el, pen: pen(e), touch: e.pointerType === 'touch', pr: pen(e) ? clamp(e.pressure || .5, 0, 1) : .5, er: pen(e) && (e.button === 5 || (e.buttons & 32) > 0 || PEN.inv > 0) });
   const block = e => { if (e.cancelable) e.preventDefault(); }, S = f => { const s = E.scene; if (s) { s.idle = 0; f(s); } }, hover = e => { E.hover = { x: e.clientX, y: e.clientY, t: now(), pen: pen(e), touch: e.pointerType === 'touch', el, er: PEN.inv }; }, side = p => { p.side = 1; if (E.onSide) E.onSide(p); };
   el.addEventListener('pointerdown', e => { block(e); if (E.onFirst) { const f = E.onFirst; f(e); } if (pen(e)) { PEN.at = now(); for (const [k, q] of fingers) if (q.touch && q.moved < 30 && E.t - q.t < .8) { fingers.delete(k); S(s => s.lost ? s.lost(q) : s.up(q)); } } else if (e.pointerType === 'touch' && now() - PEN.at < 600) return; // the hand that rests on the glass is not a finger
     try { el.setPointerCapture(e.pointerId); } catch (x) {} const p = P(e); p.x0 = p.lx = p.x; p.y0 = p.ly = p.y; p.dx = p.dy = 0; p.moved = 0; if (E.block || fingers.size > 4) return; fingers.set(e.pointerId, p); E.hover = null; if (p.pen && (e.button === 2 || (e.buttons & 2))) { side(p); p.wait = 1; S(() => {}); return; } S(s => s.down(p)); });

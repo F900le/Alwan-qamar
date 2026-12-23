@@ -1052,5 +1052,24 @@
 "tag": "[clearly]"
 }
 ]
+},
+{
+"items": [
+{
+"key": "x_balloon",
+"say": "بالونة!",
+"tag": "[cheerful]"
+},
+{
+"key": "b_blank",
+"say": "وَرَقة بَيضا! اِرسمي اللي تِبين!",
+"tag": "[cheerful]"
+},
+{
+"key": "x_balloon",
+"say": "بالونة!",
+"tag": "[cheerful]"
+}
+]
 }
 ]
