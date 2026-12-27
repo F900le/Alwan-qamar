@@ -8,7 +8,7 @@ It builds into one file, `dist/index.html`, with all the models, voices, sounds 
 | --- | --- |
 | Play | https://f900le.github.io/Alwan-qamar/ |
 | Install on the iPad | open that page in Safari → Share → Add to Home Screen. It then opens full screen and works offline |
-| The grown-ups' corner | hold the small key, top left on the planet, until its ring is full (a short tap says so): play-time limit, music, the TV on the laptop, the first version |
+| The grown-ups' corner | hold the small key, top left on the planet, until its ring is full (a short tap says so): play-time limit, music, the backup file, the TV on the laptop, the first version |
 | Build | `npm install`, then `node build.mjs` (`--dev`: not minified) |
 | Test | `node tests/shot.mjs tests/sound.mjs` and the others below |
 
@@ -43,7 +43,7 @@ On a Windows laptop [`pc/`](pc/) starts the game together with a small helper th
 - A line is an id in `voice/lines.json`; nothing else can stand in for it. A line without a recording is skipped, and things without a name stay out of the games until they have one.
 - Nothing is wrong, some things are just not it. A tap works wherever a drag does. A hand shows how after a few quiet seconds.
 - Nothing newer than Safari 15 in the code, WebGL 1 is enough.
-- What she makes is kept on the device only: `localStorage` `qamar2` and IndexedDB `qamar2`. Her drawings from the first version (`kidcolor`) are read and hung on a line between two trees; they are never written to.
+- What she makes is kept on the device only: `localStorage` `qamar2` and IndexedDB `qamar2`. The save is repaired field by field if it is ever torn, a second copy is kept beside the pictures in IndexedDB and brought back by itself if `localStorage` is lost, and the grown-ups' corner can take the whole world out as one backup file (save, drawings and painted toys) and put it back on this device or another; a file that is not a sound backup changes nothing. Her drawings from the first version (`kidcolor`) are read and hung on a line between two trees; they are never written to.
 
 ## Layout
 
@@ -77,6 +77,7 @@ They need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path
 | `tests/pen.mjs` | pressure, the other end, the side button, the resting hand, the tap that pours: in the book, on the board, on the toys |
 | `tests/helper.mjs` | the TV button and its four digits, the side button in the air, the other end by the helper's word |
 | `tests/toddler.mjs` | a very small child who touches everything, for as long as you like |
+| `tests/save.mjs` | a torn save repaired, a backup file out and back whole, a bad file refused without touching anything |
 | `tests/real.mjs` | a whole visit in real time with real touches: start, planet, a game, the egg, home, close and open again |
 
 Sounds and their makers: [CREDITS.md](CREDITS.md).
