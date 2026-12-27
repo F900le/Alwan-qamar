@@ -1,5 +1,5 @@
 // The grown-ups' corner: a small key on the planet, held for two seconds. Everything in it is text, so it is not for her.
-import { SAVE, save } from './save.js'; import { setMusic, sfx, say, A, stopVoice, music } from './audio.js'; import { E } from './engine.js'; import { go, cur } from './flow.js'; import { HELPER } from './pen.js';
+import { SAVE, save, exportBackup, importBackup, wipeSave } from './save.js'; import { setMusic, sfx, say, A, stopVoice, music } from './audio.js'; import { E } from './engine.js'; import { go, cur } from './flow.js'; import { HELPER } from './pen.js';
 const $ = s => document.querySelector(s); let hold = 0;
 export function initParents() {
   const k = $('#key'), p = $('#par'), tip = $('#keyt'); let t = 0, at = 0, tt = 0; const start = e => { e.preventDefault(); try { k.setPointerCapture(e.pointerId); } catch (x) {} at = performance.now(); clearTimeout(t); k.classList.add('hold'); tip.className = ''; t = setTimeout(() => { t = 0; k.classList.remove('hold'); open(); }, E.manual ? 0 : 1200); }, stop = e => { const early = t; clearTimeout(t); t = 0; k.classList.remove('hold'); if (early && e.type !== 'pointerleave') { tip.className = 'on'; clearTimeout(tt); tt = setTimeout(() => { tip.className = ''; }, 3200); } }; // a short tap does not open it, but it says how
@@ -8,7 +8,18 @@ export function initParents() {
   function open() { draw(); p.hidden = false; E.paused = true; tvState(); } const close = () => { p.hidden = true; E.paused = false; }; $('#pclose').addEventListener('click', close); p.addEventListener('click', e => { if (e.target === p) close(); });
   $('#pwake').addEventListener('click', () => { SAVE.used = 0; SAVE.slept = 0; save(); close(); go('world', { cut: 1 }); });
   $('#pmus').addEventListener('click', () => { SAVE.music = SAVE.music ? 0 : 1; save(); setMusic(!!SAVE.music); draw(); }); document.querySelectorAll('#pbed button').forEach(b => b.addEventListener('click', () => { SAVE.bed = +b.dataset.m; SAVE.used = 0; SAVE.day = new Date().toDateString(); SAVE.slept = 0; save(); draw(); }));
-  $('#preset').addEventListener('click', e => { const b = e.currentTarget; if (b.dataset.sure) { localStorage.removeItem('qamar2'); try { indexedDB.deleteDatabase('qamar2'); } catch (x) {} location.reload(); } else { b.dataset.sure = 1; b.textContent = 'متأكد؟ اضغط مرة ثانية'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'ابدأ اللعبة من جديد'; }, 4000); } });
+  // the backup file: out as one download, back in only after a clear yes, and a bad file changes nothing
+  const bmsg = t => { $('#pbacki').textContent = t; };
+  $('#pback').addEventListener('click', async () => { bmsg('أجهّز النسخة…'); try { const blob = await exportBackup(), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'alwan-qamar-backup-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); bmsg('تم! احفظ الملف اللي نزل عندك في مكان آمن.'); } catch (x) { bmsg('ما قدرت أجهّز النسخة. جرّب مرة ثانية.'); } });
+  $('#prestore').addEventListener('click', () => $('#pfile').click());
+  $('#pfile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (!confirm('استعادة النسخة بتستبدل أصدقاء قمر ورسوماتها وتقدمها الحاليين بما في الملف. متأكد؟')) { bmsg('ما تغيّر شي.'); return; }
+    bmsg('أستعيد النسخة…');
+    try { const r = await importBackup(await f.text()); bmsg(`تمت الاستعادة: ${r.friends} صديق و${r.pictures} صورة. أعيد فتح اللعبة…`); setTimeout(() => location.reload(), 900); }
+    catch (x) { bmsg('هذا الملف مو نسخة احتياطية صالحة من ألوان قمر، وما تغيّر شي في اللعبة.'); } });
+  $('#preset').addEventListener('click', async e => { const b = e.currentTarget; if (b.dataset.sure) { b.disabled = true; b.textContent = 'أحذف كل شي…'; await wipeSave(); location.reload(); } else { b.dataset.sure = 1; b.textContent = 'متأكد؟ اضغط مرة ثانية'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'ابدأ اللعبة من جديد'; }, 4000); } });
   initTv();
   // the first version: on its own web address it is a page of its own; inside another page (claude.ai) it opens over the game, if it was published with it
   const v1 = $('#pold'), framed = window.self !== window.top; if (location.protocol === 'file:') v1.href = 'v1/index.html'; else if (!/^https?:/.test(location.protocol)) v1.hidden = true; if (framed && !v1.hidden) { v1.hidden = true; fetch('v1/index.html', { method: 'HEAD' }).then(r => { if (r.status !== 404) v1.hidden = false; }).catch(() => {}); v1.addEventListener('click', e => { e.preventDefault(); if ($('#v1f')) return; stopVoice(true); music(null); E.paused = true; const f = document.createElement('iframe'); f.id = 'v1f'; f.src = 'v1/index.html'; f.allow = 'autoplay; fullscreen'; document.body.appendChild(f); }); addEventListener('message', e => { const f = $('#v1f'); if (f && e.source === f.contentWindow && e.data === 'qamar:new') { f.remove(); close(); go('world', { cut: 1 }); } }); }

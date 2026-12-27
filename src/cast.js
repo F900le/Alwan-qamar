@@ -1,5 +1,5 @@
 // Who lives in the game: Qamar with what she is wearing, Lulu, and the animal friends with their sounds and food.
-import { Rig, MOVES } from './rig.js'; import { SAVE, save } from './save.js'; import { pick } from './engine.js'; import { has } from './models.js'; import { spoken } from './audio.js';
+import { Rig, MOVES } from './rig.js'; import { SAVE, save, delBlob } from './save.js'; import { pick } from './engine.js'; import { has } from './models.js'; import { spoken } from './audio.js';
 // sfx: the real sound of the animal · food: what it eats · f: grammatical feminine (picks the right words)
 export const FRIENDS = {
   rabbit: { sfx: 'rabbit', food: 'carrot' }, bear: { sfx: 'bear', food: 'honey' }, dog: { sfx: 'dog', food: 'bone' }, cow: { sfx: 'cow', food: 'grass', f: 1 }, sheep: { sfx: 'sheep', food: 'grass' }, lion: { sfx: 'lion', food: 'meat' }, elephant: { sfx: 'elephant', food: 'apple' }, monkey: { sfx: 'monkey', food: 'banana' }, duck: { sfx: 'duck', food: 'bread', f: 1 }, chick: { sfx: 'chick', food: 'corn' }, frog: { sfx: 'frog', food: 'leaf' }, fox: { sfx: 'fox', food: 'fish' }, penguin: { sfx: 'penguin', food: 'fish' }, giraffe: { sfx: 'giraffe', food: 'leaf', f: 1 }, horse: { sfx: 'horse', food: 'apple' }, panda: { sfx: 'bear', food: 'bamboo' }, camel: { sfx: 'camel', food: 'grass' }, dino: { sfx: 'dino', food: 'leaf' }, unicorn: { sfx: 'unicorn', food: 'apple' }, cat: { sfx: 'meow', food: 'fish', f: 1 } };
@@ -10,6 +10,7 @@ export const makeLulu = (o = {}) => new Rig('lulu', Object.assign({ mouth: { cat
 export const makeAnimal = (k, o = {}) => k === 'cat' ? makeLulu(o) : new Rig(k, Object.assign({ mouth: k === 'frog' ? { w: 1.05 } : {} }, o));
 export let doodleMaker = null; export const setDoodleMaker = f => { doodleMaker = f; };
 export function makeFriend(f) { if (f.k === 'doodle') return doodleMaker ? doodleMaker(f) : null; if (!has(f.k)) return null; const r = makeAnimal(f.k, f.p ? { paint: 1 } : {}); if (f.p && r.usePaint) r.usePaint(f); if (f.c) r.meshes.body.material.uniforms.uMul.value.set(f.c); return r; }
-export function addFriend(f) { SAVE.friends.push(Object.assign({ id: Date.now().toString(36), t: Date.now() }, f)); while (SAVE.friends.length > 60) SAVE.friends.shift(); save(true); return SAVE.friends[SAVE.friends.length - 1]; }
+export function addFriend(f) { SAVE.friends.push(Object.assign({ id: Date.now().toString(36), t: Date.now() }, f)); while (SAVE.friends.length > 60) { const old = SAVE.friends.shift(); // its paint or drawing goes with it, unless the book or another friend still points at it
+    if (old.p && !SAVE.friends.some(f => f.p === old.p) && !(SAVE.book && SAVE.book.done && Object.values(SAVE.book.done).includes(old.p))) delBlob(old.p); } save(true); return SAVE.friends[SAVE.friends.length - 1]; }
 // all of them first, one by one; after that they come again in new colours
 export function nextHatch() { const got = new Set(SAVE.friends.filter(f => !f.p).map(f => f.k)), L = HATCH.filter(k => spoken('n_' + k)), k = L.find(k => !got.has(k)); return k ? { k } : { k: pick(L), c: pick(['#FFC4E2', '#BFE6FF', '#D9CCFF', '#C9F5CF', '#FFE9A8', '#FFD2B8']) }; }
