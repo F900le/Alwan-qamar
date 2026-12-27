@@ -1,0 +1,34 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # what is published is dist/, built by hand: a change that forgets the build must fail here, not reach her
+      - name: dist matches the source
+        run: |
+          cp dist/index.html /tmp/committed.html
+          cp dist/sw.js /tmp/committed-sw.js
+          node build.mjs
+          cmp dist/index.html /tmp/committed.html || { echo "::error::dist/index.html is not what the source builds. Run node build.mjs and commit dist/."; exit 1; }
+          cmp dist/sw.js /tmp/committed-sw.js || { echo "::error::dist/sw.js is not what the source builds. Run node build.mjs and commit dist/."; exit 1; }
+      - name: chromium for the tests
+        run: |
+          npx -y playwright@1.56.0 install --with-deps chromium
+          echo "CHROME=$(find ~/.cache/ms-playwright \( -name chrome -o -name headless_shell \) -type f | head -1)" >> "$GITHUB_ENV"
+      # sound needs every line unmuted, recorded or not
+      - run: node build.mjs --all
+      - run: node tests/shot.mjs tests/save.mjs
+      - run: node tests/shot.mjs tests/pen.mjs
+      - run: node tests/shot.mjs tests/sound.mjs
+      - run: WH=1180x820 IDS=cake,bed node tests/shot.mjs tests/games.mjs

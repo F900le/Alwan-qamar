@@ -68,7 +68,9 @@ Lulu's voice is a designed ElevenLabs voice (`zr9HBT5v3pIy4aHCTXfn`, model `elev
 
 ## Tests
 
-They need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path. The game's clock only moves when a test moves it, except in `real.mjs`.
+They need Chromium; set `CHROME=/path/to/chrome` if it isn't at the default path. The game's clock only moves when a test moves it, except in `real.mjs`. The tests reach inside the game through `window.G`, which the game only exposes with `?test` (clock stopped) or `?tools` (clock running) in the address; ordinary play has no such handle.
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`: it fails if the committed `dist/` is not what the source builds, then runs the save, pen and sound tests and two games in Chromium. It publishes nothing.
 
 | Script | Checks |
 | --- | --- |
