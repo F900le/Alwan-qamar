@@ -1,6 +1,6 @@
 // The offline copy of «ألوان قمر». The page comes from the network when there is one, so updates arrive by themselves;
 // without internet the saved copy opens. The first version of the game (v1/) keeps its own copy once it has been opened.
-const V = 'qamar-bb42cd8f31';
+const V = 'qamar-bf04f0da57';
 // The first version lives in its own cache, named once and never after a build: a new build of this game must not
 // throw away the copy of v1 she already has, and v1 is only fetched when it is first opened, not on every update.
 const V1 = 'qamar-v1';

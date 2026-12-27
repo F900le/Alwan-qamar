@@ -25,7 +25,7 @@ It builds into one file, `dist/index.html`, with all the models, voices, sounds 
 | الموسيقى | bars that ring true, and a song that comes out right whatever she touches |
 | النوم | lamps out, blanket up, stars that play a lullaby |
 | الرسم السحري | whatever she draws swells up, gets eyes and feet and walks out |
-| الحروف | colours a big letter; it says its name and what begins with it jumps out. Her own name comes first |
+| الحروف | colours a big letter; it says its sound, then its name, and what begins with it jumps out — then «قولي معي!» and a pause for her to say it back. Her own name comes first |
 | الأشكال | puts shapes in their places; what she built drives, flies or swims away |
 | كتاب التلوين | 23 pictures of the same friends with thick lines, and a blank sheet. Thirteen crayons, the rainbow and a colour she copies below; brush, bucket, eraser, shapes, stickers, dropper and *inside the lines* on the left; the neighbour pages, three sizes, undo and the bin on the right; a small coloured picture in the corner. The wand lets the friend out of the page in her colours; the colours of the small picture make a feast |
 
